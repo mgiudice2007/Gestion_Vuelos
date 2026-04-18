@@ -135,7 +135,7 @@ def login_cliente():
 
             if not (parte2.endswith(".com") or parte2.endswith(".com.ar")):
                 print("El email debe terminar en .com o .com.ar")
-            continue
+                continue
 
             break
 
