@@ -127,7 +127,8 @@ def visualizarVuelos():
         print("Día/Mes:", vuelo[3], "/", vuelo[4])
         print("Horario: ", vuelo[5])
         print("Avión: ", vuelo[6])
-
+        print ("------------------------\n")
+        print("\n")
 
 def pasajerosPorID():
     
