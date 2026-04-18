@@ -1,40 +1,181 @@
-#Función para saber la cantidad de vuelos que hay según el destino.
-def VuelosPorDestino(Vuelos):
-    Destino = str(input("Ingrese el destino: "))
-    VuelosContador = 0
-    
-    #Asumimos que la matriz vuelos tiene los vuelos con los datos como: IDVuelo, Destino, Día, Horario.
-    for vuelo in Vuelos:
-        #Si el destino se corresponde con el destino de un vuelo.
-        if Destino == vuelo[1]:
-            #Subimos el contador que también funciona como flag.
-            VuelosContador += 1
-            print ("Vuelo: ", vuelo[0], vuelo[2], vuelo[3])
-            
-    #Si el contador no encuentra vuelos con ese destino.       
-    if VuelosContador == 0:
-        print("No se encontraron vuelos con ese destino.")
-    else:
-        print ("Cantidad total de vuelos: ", VuelosContador)
-    
-#Función para ver las reservas que tiene un pasajero.
-def ReservasDelPasajero(Reservas):
-    dni = int(input("Ingrese el DNI del pasajero: "))
-    ReservaEncontrada = False
-    
-    #Asumimos que la matriz Reservas tiene las reservas ordenadas con los datos como: IDReserva, DNI, Nombre, Destino, Día, Horario. 
-    for reserva in Reservas:
-        #Si el DNI se corresponde con el DNI de la reserva en la matriz Reservas.
-        if dni == reserva[1]:
-            #printeo Destino, Día y Horario.
-            print("Reserva: ", reserva[3], reserva[4], reserva[5])
-            #Cambio el valor de ReservaEncontrada
-            ReservaEncontrada = True
-    
-    #Si no encuentra ninguna reserva que se correesponda con el DNI.
-    if ReservaEncontrada == False:
-        print("No se encontraron reservas con ese DNI. ")
+from data import reservas, pasajeros, vuelos #Importa la lista global de reservas desde otro módulo
 
-#Función para saber la cantidad de reservas que hay.
-def TotalReservas(Reservas):
-    print("La cantidad total de reservas es: ", len(Reservas))
+#FUNCIONES CLIENTE
+
+def MisReservas(dni):
+      
+    """Función que permite visualizar las reservas de un usuario a partir de su DNI"""
+    
+    reservasUsuario = []  #Crea una lista vacía para guardar coincidencias
+
+    for reserva in reservas:  #Recorre todas las reservas existentes
+        if dni == reserva[3]:  #Compara el DNI ingresado con el campo DNI de la reserva
+            reservasUsuario.append(reserva)  #Si coincide, agrega la reserva a la lista de resultados
+
+    if len(reservasUsuario) == 0:  #Verifica si no se encontró ninguna reserva
+        print("No se encontraron reservas.")  #Informa que no hay resultados
+    else:  #Si sí hay reservas encontradas
+         for r in reservasUsuario:
+            print("\nReserva N°:", r[0])
+            print("Vuelo:", r[1])
+            print("Pasajero:", r[2])
+            print("DNI:", r[3])
+            print("Fila:", r[4], "Columna:", r[5])
+            print("Día/Mes:", r[6], "/", r[7])
+            print("Equipaje:", r[8])
+            print("Avión:", r[9])
+            print("------------------------")
+        
+def sumarMillas(pasajero, vuelo): 
+    
+    """Función para sumar millas obtenidas a partir de la confirmación de un vuelo, como parámetros tiene al pasajero y el tipo de vuelo que se confirmó, dado que si es nacional no suma lo mismo que si fuese internacional."""
+    
+    if vuelo[1].split(",")[1] == vuelo[2].split(",")[1]: #Determina si el vuelo es nacional o internacional
+        millas = 100  #Nacional
+    else:
+        millas = 500  #Internacional
+
+    
+    pasajero[4] += millas #Suma al acumulador del pasajero
+
+    
+    print("Se sumaron", millas, "millas") #Muestra cuántas millas se agregaron
+    
+def verMillas(pasajero): 
+    
+    """Función para ver las millas de un pasajero, a partir del parámetro pasajero"""
+    
+    print("Millas acumuladas:", pasajero[4]) #Imprime el total de millas
+
+def canjear_millas(pasajero):
+    
+    """Función para canjear millas en una reserva, como parámetro tiene pasajero"""
+    
+    print("\n--- CANJE DE MILLAS ---")
+    print("Millas disponibles:", pasajero[4]) #Muestra millas actuales
+
+    #Muestra opciones de canje
+    print("\nOpciones:")
+    print("1. $10.000 (100 millas)")
+    print("2. $30.000 (250 millas)")
+    print("3. $70.000 (500 millas)")
+
+    opcion = input("Seleccione opción: ") #Pide opción al usuario
+
+    #Asigna costo en millas y descuento según opción elegida
+    if opcion == "1":
+        costo = 100
+        descuento = 10000
+    elif opcion == "2":
+        costo = 250
+        descuento = 30000
+    elif opcion == "3":
+        costo = 500
+        descuento = 70000
+    else:
+        print("Opción inválida") #Si la opción no es válida
+        return 0
+
+    if pasajero[4] < costo: #Verifica si el pasajero tiene suficientes millas
+        print("No tenés suficientes millas")
+        return 0
+
+    pasajero[4] -= costo #Descuenta las millas usadas
+    
+    print("Canje realizado. Millas restantes:", pasajero[4]) #Muestra resultado del canje
+
+    return descuento #Devuelve el descuento para usar en la compra
+
+def verDatos(pasajero):
+    
+    """Función para ver los datos de un pasajero, a partir del parámetro pasajero"""
+    
+    print("\n--- DATOS DEL PASAJERO ---")
+    print("Nombre:", pasajero[0])#Muestra nombre
+    print("DNI:", pasajero[1])#Muestra DNI
+    print("Email:", pasajero[2])#Muestra email
+    print("Millas:", pasajero[4])#Muestra millas acumuladas
+    
+    
+##FUNCIONES ADMINISTRADOR
+    
+def visualizarReservas(): 
+    
+    """Función para visualizar todas las reservas de la aerolínea"""
+    
+    print("Datos de las reservas: ")
+    for reserva in reservas: #Bucle que recorre la lista reservas
+        print("\nReserva N°:", reserva[0])
+        print("Vuelo:", reserva[1])
+        print("Pasajero:", reserva[2])
+        print("DNI:", reserva[3])
+        print("Fila:", reserva[4], "Columna:", reserva[5])
+        print("Día/Mes:", reserva[6], "/", reserva[7])
+        print("Equipaje:", reserva[8])
+        print("Avión:", reserva[9])
+        print("------------------------")
+
+def visualizarVuelos(): 
+    
+    """Función para visualizar los vuelos existentes en la aerolínea"""
+    
+    print("Datos de los vuelos: ")
+    for vuelo in vuelos: #Bucle que recorre la lista vuelos
+        print("Vuelo #", vuelo[0])
+        print("Origen: ", vuelo[1])
+        print("Destino:", vuelo[2])
+        print("Día/Mes:", vuelo[3], "/", vuelo[4])
+        print("Horario: ", vuelo[5])
+        print("Avión: ", vuelo[6])
+
+
+def pasajerosPorID():
+    
+    """Función para visualizar la información de un pasajero a partir de su ID"""
+    
+    dni = input("Ingrese el DNI del pasajero: ")
+    
+    for pasajero in pasajeros: #Bucle que recorre la lista pasajeros
+        if pasajero[1] == dni: #Verifica si existe algún dni en algún pasajero que coincida con el dni ingresado
+            print("Pasajero: ", pasajero[0])
+            print("DNI: ", pasajero[1])
+            print("Email: ", pasajero[2])
+            print("Pasajero: ", pasajero[4])
+            return
+    
+    print("No se encontró un pasajero con ese DNI")#Sino imprime que no se encontró
+
+def pasajerosPorVuelo(): 
+    
+    """Función para visualizar los pasajeros de un vuelo con su número de reserva, nombre y DNI"""
+    
+    while True: #Bucle que se mantiene corriendo siempre y cuando el vuelo NO exista o el usuario decida seguir ingresado número de vuelo
+        nro_vuelo = int(input("Ingrese el número de vuelo: ")) #input para ingresa número de vuelo
+        
+        existe = False #flag para saber si el vuelo existe
+        
+        for vuelo in vuelos: #Bucle que recorre lista vuelos buscando algún número de vuelo que coincida con el ingreado
+            if vuelo[0] == nro_vuelo:
+                existe = True #Si coincide cambia flag
+                break #Corta el bucle
+        
+        if existe: #Si existe el vuelo
+            break #corta bucle
+        else: #Si no existe el vuelo
+            opcion = input("Número de vuelo inválido. ¿Desea continuar? (s/n): ").lower() #Consulta si quiere continuar 
+            
+            while opcion != "s" and opcion != "n":
+                opcion = input("Opción inválida. ¿Desea continuar? (s/n): ").lower() #Consulta nuevamente
+            
+            if opcion == "n":
+                return
+    
+    encontrado = False
+    
+    for reserva in reservas: #Otro bucle para verificar si hay pasajeros
+        if reserva[1] == nro_vuelo:
+            print(f"Número de reserva: {reserva[0]}, Pasajero: {reserva[2]}, DNI: {reserva[3]}")
+            encontrado = True
+    
+    if not encontrado: #Si no lo encuentra, indica que no hay pasajeros en ese vuelo
+        print("No hay pasajeros para ese vuelo")
