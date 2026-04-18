@@ -1,9 +1,5 @@
 from menu import bienvenida, administrador, usuario, login_administrador
-from data import reservas, contador_reserva, pasajeros, destinos
-from asientos import *
 from pasajeros import login_cliente, registrar_pasajero
-from consultas import *
-from vuelos import *
 
 #PROGRAMA PRINCIPAL
 
@@ -15,7 +11,7 @@ while True:
         usuario_administrador = login_administrador() #Inicio de sesion como administrador.
         administrador()
 
-    elif seleccion == 2:  #Despliegue de opciones de cleinte.
+    elif seleccion == 2:  #Despliegue de opciones de cliente.
         pasajero = login_cliente() #Inicio de sesion como cliente.
         usuario(pasajero)
     
@@ -26,3 +22,4 @@ while True:
         print("¡Gracias por confiar en Aerolíneas AIR ARGES!")
         print("Saliendo...")
         break
+    

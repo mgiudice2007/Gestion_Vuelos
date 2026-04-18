@@ -1,14 +1,27 @@
+"""Bases de datos del programa"""
+
 # ---------
 # RESERVAS 
 # ---------
-reservas=[]
+reservas = [
+    [1000, 3491, "Juan Perez", "12345678", 2, 3, 1, 1, "Sin equipaje", "av1"],
+    [1001, 3495, "Maria Gomez", "23456789", 5, 1, 15, 2, "Equipaje bodega", "av3"],
+    [1002, 3493, "Carlos Diaz", "34567890", 10, 4, 5, 1, "Equipaje de mano", "av2"],
+    [1003, 3503, "Ana Lopez", "45678901", 7, 2, 10, 2, "Equipaje bodega", "av4"],
+    [1004, 3497, "Lucia Fernandez", "56789012", 12, 6, 20, 2, "Sin equipaje", "av5"],
+    [1005, 3492, "Pedro Ramirez", "67890123", 3, 2, 1, 1, "Equipaje de mano", "av1"],
+    [1006, 3505, "Juan Perez", "12345678", 6, 4, 3, 2, "Sin equipaje", "av3"],
+    [1007, 3501, "Maria Gomez", "23456789", 8, 1, 25, 1, "Equipaje bodega", "av1"],
+    [1008, 3498, "Carlos Diaz", "34567890", 14, 5, 20, 2, "Equipaje de mano", "av5"],
+    [1009, 3504, "Ana Lopez", "45678901", 9, 3, 10, 2, "Sin equipaje", "av4"]
+]
 
-contador_reserva = [1000]
+"""Contador de reservas funciona como un contador que genera el ID de la reserva"""
+contador_reserva = [1010]
 
-# -----------
+# ---------------
 # ADMINISTRADORES
-# -----------
-
+# ---------------
 administradores =  [
   ["Lucas Fernandez", "45678901", "lucas.fernandez@gmail.com", "lucas321"],
   ["Sofia Martinez", "56789012", "sofia.martinez@gmail.com", "sofia654"],
@@ -30,11 +43,14 @@ pasajeros =  [
 # -----------
 # DESTINOS
 # -----------
-destinos = ("BUENOS AIRES, ARGENTINA" ,"SANTA CRUZ, ARGENTINA", "MENDOZA, ARGENTINA", "MADRID,ESPAÑA","PEKIN, CHINA")
+destinos = ("BUENOS AIRES, ARGENTINA" ,"SANTA CRUZ, ARGENTINA", "MENDOZA, ARGENTINA", "MADRID, ESPAÑA","PEKÍN, CHINA")
 
 
-#BASE DE DATOS DE VUELOS 
+#-------
+#Vuelos
+#-------
 #Estructura => Vuelo = [nroVuelo, origen, destino, dia, mes, horario, Avion]
+
 vuelos = [
     [3491, "BUENOS AIRES, ARGENTINA", "SANTA CRUZ, ARGENTINA", 1, 1, "8:30", "av1"],
     [3492, "SANTA CRUZ, ARGENTINA", "BUENOS AIRES, ARGENTINA", 1, 1, "20:30", "av1"],

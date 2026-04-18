@@ -1,8 +1,7 @@
 from vuelos import vuelos
 from asientos import mostrar_matriz, reservar_asiento, matrices_aviones
-from consultas import *
 from data import reservas, contador_reserva, destinos
-from consultas import sumarMillas, canjear_millas
+from consultas import sumarMillas, canjear_millas, restarMillas
 
 def crear_reserva(pasajero):
     print("\n--- NUEVA RESERVA ---")
@@ -14,7 +13,7 @@ def crear_reserva(pasajero):
 
     #SELECCIÓN DE VUELO
     # 1. Elegir origen desde lista cerrada
-    print("\nSeleccione origen:")
+    print("\nSeleccione origen:\n")
     for i in range(len(destinos)):
         print(i, "-", destinos[i])
                 
@@ -49,7 +48,7 @@ def crear_reserva(pasajero):
         (tipo == "2" and vuelo[2].split(",")[1] != pais_origen)
     ),
     vuelos
-))
+    ))
                     
     if len(vuelos_disponibles) == 0:
        print("No hay vuelos disponibles para esa selección.")
@@ -75,12 +74,21 @@ def crear_reserva(pasajero):
     # 5. ELEGIR ASIENTO
     matriz = matrices_aviones[vuelo_elegido[6]]
     mostrar_matriz(matriz)
-    
+
     while True:
-        entrada = input("Seleccione fila y columna (ej: 3,5): ")
-        fila, columna = entrada.split(",")
-        fila = int(fila)
-        columna = int(columna)
+        entrada = input("\nSeleccione fila y columna (ej: 3,5): ")
+        partes = entrada.split(",")
+
+        if len(partes) != 2:
+            print("Error: debe ingresar dos valores separados por coma (ej: 3,5)")
+            continue
+
+        try:
+            fila = int(partes[0].strip())
+            columna = int(partes[1].strip())
+        except ValueError:
+            print("Error: ambos valores deben ser números")
+            continue
 
         if reservar_asiento(matriz, fila, columna):
             break
@@ -93,10 +101,10 @@ def crear_reserva(pasajero):
     while tipo_equipaje is None:
         print("\nSeleccione tipo de equipaje:")
         print("1. Sin equipaje")
-        print("2. Equipaje de mano")
-        print("3. Equipaje bodega")
+        print("2. Equipaje de mano: $10.000")
+        print("3. Equipaje bodega: $20.000")
 
-        opcion = input("Opción: ")
+        opcion = input("\nOpción: ")
 
         if opcion == "1":
             tipo_equipaje = "Sin equipaje"
@@ -105,7 +113,7 @@ def crear_reserva(pasajero):
         elif opcion == "3":
             tipo_equipaje = "Equipaje bodega"
         else:
-            print("Opción inválida, intente nuevamente")
+            print("Opción inválida, intente nuevamente.")
 
     # 7. CALCULAR PRECIO
     recargos = {
@@ -125,15 +133,23 @@ def crear_reserva(pasajero):
 
     precio_total = calcular_total(precio_pasaje, tipo_equipaje)
     
-    usar_millas = input("¿Desea usar millas? (si/no): ").lower()
+    while True:
+        usar_millas = input("\n¿Desea usar millas? (s/n): ").lower()
 
-    if usar_millas == "si":
-        descuento = canjear_millas(pasajero)
-        precio_total -= descuento
+        if usar_millas == "s":
+            descuento = canjear_millas(pasajero)
+            precio_total -= descuento
+            break
+
+        elif usar_millas == "n":
+            break
+
+        else:
+            print("Entrada inválida, ingrese 's' o 'n'")
 
     if precio_total < 0:
         precio_total = 0
-
+        
     # 8. MOSTRAR RESUMEN
     print("\n--- RESUMEN ---")
     print("Pasajero:", nombre)
@@ -145,11 +161,18 @@ def crear_reserva(pasajero):
     print("Total:", precio_total)
 
 
-    confirmar = input("¿Confirmar reserva? (si/no): ").lower()
+    while True:
+        confirmar = input("\n¿Confirmar reserva? (s/n): ").lower()
 
-    if confirmar != "si":
-        print("Reserva cancelada.")
-        return
+        if confirmar == "s":
+            break
+
+        elif confirmar == "n":
+            print("Reserva cancelada.")
+            return
+
+        else:
+            print("Entrada inválida, ingrese 's' o 'n'")
 
     # 9. GUARDAR RESERVA
     id_reserva = contador_reserva[0]
@@ -165,7 +188,8 @@ def crear_reserva(pasajero):
         vuelo_elegido[3],
         vuelo_elegido[4],
         tipo_equipaje,
-        vuelo_elegido[6]  
+        vuelo_elegido[6], 
+        tipo  
     ]
 
 
@@ -174,6 +198,7 @@ def crear_reserva(pasajero):
     sumarMillas(pasajero, vuelo_elegido)
 
     print("Reserva creada correctamente. Nº:", id_reserva)
+    input("Presione enter para continuar...")
 
 
 # ─────────────────────────────────────────────
@@ -189,8 +214,21 @@ def liberar_asiento(matriz, fila, columna):
 
     return False
 
-def cancelar_reserva():
-    numero_reserva = int(input("Ingrese número de reserva a cancelar: "))
+def cancelar_reserva(pasajero):
+
+    while True:
+        numero_reserva = input("Ingrese número de reserva a cancelar (4 dígitos): ")
+
+        if not numero_reserva.isdigit():
+            print("Error: debe ingresar solo números.\n")
+            continue
+
+        if len(numero_reserva) != 4:
+            print("Error: el número de reserva debe tener 4 dígitos.\n")
+            continue
+
+        numero_reserva = int(numero_reserva)
+        break
 
     reserva_encontrada = None
 
@@ -200,12 +238,12 @@ def cancelar_reserva():
             break
 
     if reserva_encontrada is None:
-        print("No se encontró la reserva.")
+        print("\nNo se encontró la reserva.")
         return
 
     reservas.remove(reserva_encontrada)
-
-
+    print("\nReserva cancelada correctamente.")
+    
     # Liberar asiento
     avion = reserva_encontrada[9]
 
@@ -217,5 +255,7 @@ def cancelar_reserva():
     columna = reserva_encontrada[5]
 
     liberar_asiento(matriz, fila, columna)
-
-    print("Reserva cancelada correctamente.")
+    
+    #Restar Millas
+    vuelo = reserva_encontrada[10]
+    restarMillas(pasajero, vuelo)
