@@ -1,71 +1,103 @@
-#lista para guardar todos los pasajeros registrados
+# lista para guardar todos los pasajeros registrados
 from data import reservas, pasajeros
 
 
 def validar_datos():
     """Valida los datos ingresados por el usuario antes de registrar un pasajero."""
+
     # VALIDAR NOMBRE
     while True:
-        nombre = input("Ingrese nombre y apellido: ")
+        nombre = input("Ingrese nombre y apellido: ").strip()
+        partes = nombre.split()
 
-        if nombre != "" and nombre.replace(" ", "").isalpha():
-            break
+        if len(partes) < 2:
+            print("Error: debe ingresar nombre y apellido.")
+            continue
 
-        print("Error: el nombre solo debe contener letras.")
+        if not all(p.isalpha() for p in partes):
+            print("Error: solo se permiten letras.")
+            continue
+
+        if any(len(p) < 2 for p in partes):
+            print("Error: cada parte debe tener al menos 2 letras.")
+            continue
+
+        break
 
     # VALIDAR DNI
     while True:
-        dni = input("Ingrese DNI: ")
+        dni = input("Ingrese su DNI (todo junto y sin puntos): ").strip()
 
-        if dni.isdigit() and (len(dni) == 8 or len(dni) == 9 or len(dni) == 7):
-            break
+        if not (dni.isdigit() and len(dni) in [7, 8, 9]):
+            print("Error: el DNI debe ser numérico y tener entre 7 y 9 dígitos.")
+            continue
 
-        print("Error: el DNI debe ser numérico y tener 8 o 9 dígitos.")
+        repetido = False
+        for pasajero in pasajeros:
+            if pasajero[1] == dni:
+                repetido = True
+                break
+
+        if repetido:
+            print("Error: ese DNI ya está registrado.")
+            continue
+
+        break
 
     # VALIDAR EMAIL
     while True:
-        email = input("Ingrese email: ")
+        email = input("Ingrese email: ").strip().lower()
 
-        if email != "" and "@" in email:
-            break
+        if email == "" or " " in email or email.count("@") != 1:
+            print("Error: email inválido.")
+            continue
 
-        print("Error: email inválido.")
+        parte1, parte2 = email.split("@")
 
+        if parte1 == "" or parte2 == "" or "." not in parte2:
+            print("Error: email inválido.")
+            continue
+
+        if not (parte2.endswith(".com") or parte2.endswith(".com.ar")):
+            print("Error: el email debe terminar en .com o .com.ar")
+            continue
+
+        # para los DNIs e EMAILs duplicados3
+        repetido = False
+        for pasajero in pasajeros:
+            if pasajero[2] == email:
+                repetido = True
+                break
+
+        if repetido:
+            print("Error: ese email ya existe.")
+            continue
+
+        break
 
     # VALIDAR CONTRASEÑA
     while True:
         contraseña = input("Ingrese contraseña (mínimo 6 caracteres): ")
 
-        if len(contraseña) >= 6:
+        if len(contraseña) >= 6 and contraseña.strip() != "":
             break
 
         print("Error: la contraseña debe tener al menos 6 caracteres.")
-    
-    #CREAR CAMPO MILLAS
+
+    # CREAR CAMPO MILLAS
     millas = 0
-    
-    # VERIFICAR DUPLICADO
-    for pasajero in pasajeros:
-        if pasajero[1] == dni:
-            print("Error: ese pasajero ya está registrado.")
-            return None
 
     return [nombre, dni, email, contraseña, millas]
 
 
 def registrar_pasajero():
-    """Registra un nuevo pasajero si el DNI no existe previamente."""
-    print("\n--- REGISTRO DE PASAJERO ---\n")
+    """Registra un nuevo pasajero."""
+    print("\n--- REGISTRO DE PASAJERO ---")
 
     pasajero = validar_datos()
-
-    if pasajero is None:
-        print("No se pudo registrar el pasajero, el dni ya se encuentra registrado.")
-        return
-
     pasajeros.append(pasajero)
-    print("\nPasajero registrado correctamente.")
-    input("Presione enter para continuar...")
+
+    print("Pasajero registrado correctamente.")
 
 
 def buscar_reserva_por_numero(numero_reserva):
@@ -83,49 +115,77 @@ def buscar_pasajero_por_dni(dni):
             return pasajero
     return None
 
+
 def login_cliente():
     """Permite iniciar sesión al cliente y ofrece la opción de crear una cuenta."""
     while True:
 
-        while True: 
+        while True:
+            email = input("Email: ").strip().lower()
 
-            email = input("\nEmail: ")
-            if email == "" or "@" not in email or len(email) < 6  :
-                print ("El email debe contener mínimo 6 caracteres y @ obligatoriamente. ")
-            else: 
+            if email == "" or " " in email or email.count("@") != 1:
+                print("El email es inválido.")
+                continue
+
+            parte1, parte2 = email.split("@")
+
+            if parte1 == "" or parte2 == "" or "." not in parte2:
+                print("El email es inválido.")
+                continue
+
+            if not (parte2.endswith(".com") or parte2.endswith(".com.ar")):
+                print("El email debe terminar en .com o .com.ar")
+            continue
+                continue
+
+            break
+
+        usuario_encontrado = None
+        for pasajero in pasajeros:
+            if pasajero[2] == email:
+                usuario_encontrado = pasajero
                 break
-        
+
+        if usuario_encontrado is None:
+            print("Ese email no está registrado.")
+
+            opcion = input("¿No tiene cuenta? Crear cuenta (s/n): ").lower()
+            while opcion not in ["s", "n"]:
+                print("Error: elija una opción válida.")
+                opcion = input("¿No tiene cuenta? Crear cuenta (s/n): ").lower()
+
+            if opcion == "s":
+                registrar_pasajero()
+            else:
+                print("Intente nuevamente.")
+            continue
+
         while True:
             contraseña = input("Contraseña: ")
-            if len(contraseña) < 6 :
-                print ("La contraseña debe contener mínimo 6 caracteres. ")
-            else:
+
+            if len(contraseña) >= 6 and contraseña.strip() != "":
                 break
+            else:
+                print("La contraseña debe contener mínimo 6 caracteres.")
 
-
-        for pasajero in pasajeros:
-            if pasajero[2] == email and pasajero[3] == contraseña:
-                print("\nLogin correcto.")
-                return pasajero
-
-        print("Credenciales incorrectas")
-
-        opcion = input("\n¿No tiene cuenta? Crear cuenta (s/n): ").lower()
-        
-        while opcion != "s" and opcion != "n":
-            print("Error, elija una opción válida")
-            opcion = input("¿No tiene cuenta? Crear cuenta (s/n): ").lower()
-            
-        if opcion == "s":
-            registrar_pasajero()
+        if usuario_encontrado[3] == contraseña:
+            print("Login correcto.")
+            return usuario_encontrado
         else:
-            print("Intente nuevamente")
-
+            print("Contraseña incorrecta.")
 
 
 def consulta_reserva():
     """Muestra los datos de una reserva existente a partir de su número."""
-    numero_reserva = int(input("Ingrese su número de reserva: "))
+
+    while True:
+        numero_reserva = input("Ingrese su número de reserva: ").strip()
+
+        if numero_reserva.isdigit():
+            numero_reserva = int(numero_reserva)
+            break
+
+        print("Error: debe ingresar solo números.")
 
     reserva = buscar_reserva_por_numero(numero_reserva)
 
