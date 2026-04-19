@@ -16,10 +16,17 @@ def crear_reserva(pasajero):
     print("\nSeleccione origen:\n")
     for i in range(len(destinos)):
         print(i, "-", destinos[i])
-                
-    opcion = int(input("\nSeleccione origen: "))
-    origen = destinos[opcion]
-            
+
+    while True:
+        opcion = input("\nSeleccione origen: ").strip()
+        if opcion.isdigit() and int(opcion) in range(len(destinos)):
+            opcion = int(opcion)
+            break
+        print("Opción inválida, ingrese un número del 0 al", len(destinos) - 1)
+
+    origen = destinos[opcion]               
+
+
     if "ARGENTINA" in origen:
         pais_origen = "ARGENTINA"
     elif "ESPAÑA" in origen:
@@ -63,13 +70,20 @@ def crear_reserva(pasajero):
     for i in range(len(vuelos_mostrables)):
         print(i, "-", vuelos_mostrables[i])
 
-    opcion = int(input("\nSeleccione vuelo: "))
-
-    while opcion < 0 or opcion >= len(vuelos_disponibles):
-        print("Opción inválida")
-        opcion = int(input("Seleccione vuelo: "))
+    while True:
+        opcion = input("\nSeleccione vuelo: ").strip()
+        if opcion.isdigit() and int(opcion) in range(len(vuelos_disponibles)):
+            opcion = int(opcion)
+            break
+        print("Opción inválida, ingrese un número del 0 al", len(vuelos_disponibles) - 1)
 
     vuelo_elegido = vuelos_disponibles[opcion] 
+
+    for reserva in reservas:
+        if reserva[1] == vuelo_elegido[0] and reserva[3] == dni:
+            print("\nYa tenés una reserva para este vuelo.")
+            input("Presione enter para continuar...")
+            return
     
     # 5. ELEGIR ASIENTO
     matriz = matrices_aviones[vuelo_elegido[6]]
@@ -239,6 +253,10 @@ def cancelar_reserva(pasajero):
 
     if reserva_encontrada is None:
         print("\nNo se encontró la reserva.")
+        return
+    
+    if reserva_encontrada[3] != pasajero[1]:
+        print("\nNo podés cancelar una reserva que no te pertenece.")
         return
 
     reservas.remove(reserva_encontrada)
