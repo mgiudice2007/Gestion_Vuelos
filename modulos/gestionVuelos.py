@@ -1,5 +1,5 @@
 #IMPORTACIONES
-from data import vuelos, destinos
+from .data import vuelos, destinos
 import calendar
 import random
 from functools import reduce
@@ -119,22 +119,22 @@ def seleccion_horario(tipoVuelo):
     if tipoVuelo == "ida internacional":
         
         print("Horarios disponibles para progrmar vuelos de IDA INTERNACIONALES (DESDE BS AS) :")
-        print("A. 8.30")
-        print("B. 12.30")
+        print("A. 8:30")
+        print("B. 12:30")
         horario = input("Ingrese letra correspondiente: ")
         while horario.upper() not in ["A","B"]:
             print("Valor ingresado invalido")
             horario = input("Ingrese letra correspondiente: ")
         if horario.upper() == "A":
-            return "8.30"
+            return "8:30"
         else:
-            return "12.30"
+            return "12:30"
         
     elif tipoVuelo == "vuelta internacional":
         
         print("Horarios disponibles vuelos de VUELTA INTERNACIONALES (a BS AS):")
-        print("A. 16.30")
-        print("B. 20.30")
+        print("A. 16:30")
+        print("B. 20:30")
         
         horario = input("Ingrese letra correspondiente: ")
         while horario.upper() not in ["A","B"]:
@@ -142,9 +142,9 @@ def seleccion_horario(tipoVuelo):
             horario = input("Ingrese letra correspondiente: ")
         
         if horario.upper() == "A":
-            return "16.30"
+            return "16:30"
         else:
-            return "20.30"
+            return "20:30"
       
     #VUELOS DE CABOTAJE  
     # ( UNICO AVION POR VUELO - HORARIOS FIJOS PARA EVITAR SUPERPOSICION )
@@ -152,32 +152,32 @@ def seleccion_horario(tipoVuelo):
     elif tipoVuelo == "ida cabotaje":
          
          print("Horarios disponibles vuelos de IDA CABOTAJE:")
-         print("A. 8.30")
-         print("B. 20.30")
+         print("A. 8:30")
+         print("B. 20:30")
          horario = input("Ingrese letra correspondiente: ")
          while horario.upper() not in ["A","B"]:
             print("Valor ingresado invalido")
             horario = input("Ingrese letra correspondiente: ")
         
          if horario.upper() == "A":
-            return "8.30"
+            return "8:30"
          else:
-            return "20.30"
+            return "20:30"
     
     else:
          
          print("Horarios disponibles vuelos de VUELTA CABOTAJE:")
-         print("A. 12.30")
-         print("B. 23.30")
+         print("A. 12:30")
+         print("B. 23:30")
          horario = input("Ingrese letra correspondiente: ")
          while horario.upper() not in ["A","B"]:
             print("Valor ingresado invalido")
             horario = input("Ingrese letra correspondiente: ")
         
          if horario.upper() == "A":
-            return "12.30"
+            return "12:30"
          else:
-            return "23.30"
+            return "23:30"
         
 def aviones_por_destino(origen, destino):
     
@@ -381,3 +381,17 @@ def eliminarVuelo():
             return
     
     print("No se encontró el vuelo")      
+            
+   
+            
+
+
+
+       
+
+
+
+
+
+
+

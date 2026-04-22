@@ -28,10 +28,14 @@ def validar_datos():
     while True:
         dni = input("Ingrese su DNI (todo junto y sin puntos): ").strip()
 
-        if not (dni.isdigit() and len(dni) in [7, 8, 9]):
-            print("Error: el DNI debe ser numérico y tener entre 7 y 9 dígitos.")
+        if not dni.isdigit(): #asegura que solo haya números    
+            print("Error: el DNI debe contener SOLO números, sin puntos ni espacios.")
             continue
 
+        if len(dni) not in [7, 8, 9]:
+            print("Error: el DNI debe tener entre 7 y 9 dígitos.")
+            continue
+    
         repetido = False
         for pasajero in pasajeros:
             if pasajero[1] == dni:
@@ -46,7 +50,7 @@ def validar_datos():
 
     # VALIDAR EMAIL
     while True:
-        email = input("Ingrese email: ").strip().lower()
+        email = input("Ingrese email (debe terminar con .com O .com.ar): ").strip().lower()
 
         if email == "" or " " in email or email.count("@") != 1:
             print("Error: email inválido.")
@@ -121,7 +125,7 @@ def login_cliente():
     while True:
 
         while True:
-            email = input("Email: ").strip().lower()
+            email = input("Email (debe terminar con .com O .com.ar): ").strip().lower()
 
             if email == "" or " " in email or email.count("@") != 1:
                 print("El email es inválido.")

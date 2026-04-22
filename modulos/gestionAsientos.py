@@ -1,6 +1,8 @@
+#asientos.py
 import random
 
 def crear_matriz():
+    """Función para crear una matriz de asientos con valores aleatorios "D" (disponible) y "R" (reservado)"""
     matriz = []
     for i in range(27):
         fila = []
@@ -14,6 +16,7 @@ def crear_matriz():
 
 
 def mostrar_matriz(matriz):
+    """Función para mostrar la matriz de asientos de manera legible."""
     print("\n      1  2  3  4  5  6  7")
 
     for i in range(27):
@@ -26,13 +29,23 @@ def mostrar_matriz(matriz):
 
 
 def reservar_asiento(matriz, fila, columna):
+    """Función para reservar un asiento específico en la matriz."""
+
+    if fila < 1 or columna < 1:
+        print("La fila y columna deben ser mayores a 0.")
+        return False
+
     fila -= 1
     columna -= 1
 
-    if 0 <= fila < 27 and 0 <= columna < 7:
-        if matriz[fila][columna] == "D":
-            matriz[fila][columna] = "R"
-            return True
+    if fila >= 27 or columna >= 7:
+        print("La fila o columna ingresada no existe.")
+        return False
+
+    if matriz[fila][columna] == "D":
+        matriz[fila][columna] = "R"
+        return True
+
     return False
 
 #se crea una matriz por avión

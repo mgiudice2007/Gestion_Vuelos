@@ -1,4 +1,4 @@
-from data import reservas, pasajeros, vuelos #Importa la lista global de reservas desde otro módulo
+from .data import reservas, pasajeros, vuelos #Importa la lista global de reservas desde otro módulo
 
 #FUNCIONES CLIENTE
 
@@ -45,7 +45,7 @@ def restarMillas(pasajero, vuelo):
     
     """Resta las millas previamente otorgadas por un vuelo cancelado"""
 
-    if vuelo == 1:
+    if vuelo == "1":
         millas = 100   # Nacional
     else:
         millas = 500   # Internacional
@@ -57,14 +57,14 @@ def restarMillas(pasajero, vuelo):
         pasajero[4] = 0
 
     print("\nSe restaron", millas, "millas por cancelación.")
-    input("Presione enter para continuar...")
+    input("\nPresione enter para continuar...")
     
 def verMillas(pasajero): 
     
     """Función para ver las millas de un pasajero, a partir del parámetro pasajero"""
     
     print("\nMillas acumuladas:", pasajero[4]) #Imprime el total de millas
-    input("Presione enter para continuar...")
+    input("\nPresione enter para continuar...")
 
 def canjear_millas(pasajero):
     
@@ -96,7 +96,7 @@ def canjear_millas(pasajero):
 
     if pasajero[4] < costo:
         print("\nNo tenés suficientes millas.")
-        input ("Presione enter para continuar...")
+        input ("\nPresione enter para continuar...")
         return 0
 
     pasajero[4] -= costo

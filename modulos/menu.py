@@ -1,9 +1,12 @@
 #Importaciones
 
-from reservas import  crear_reserva, cancelar_reserva
-from pasajeros import consulta_reserva
-from consultas import MisReservas, verMillas, verDatos
-from data import administradores
+from .gestionAsientos import *
+from .gestionReservas import  crear_reserva, cancelar_reserva
+from .gestionPasajeros import consulta_reserva
+from .consultas import *
+from .gestionVuelos import *
+from .data import administradores
+import re 
 
 # Funciones relacionadas con el menu de los distintos usuarios del sistema.
 
@@ -11,12 +14,13 @@ def bienvenida():
 
     """Funcion de bienvenida al programa principal"""
 
-    print("\nSISTEMA DE GESTIÓN DE AEROLÍNEA")
-    print("      AIR ARGES\n")
+    print("SISTEMA DE GESTIÓN DE AEROLÍNEA")
+    print("      AIR ARGES")
+    print("Seleccione una opción:\n")
     print("1. Iniciar sesión como Administrador")
     print("2. Iniciar sesión como Cliente")
     print("3. Crear cuenta")
-    print("4. Salir\n")
+    print("4. Salir")
 
     opcion = int(input("Ingrese una opción: "))
 
@@ -34,7 +38,7 @@ def menu_administrador():
     print("1. Programar vuelo")
     print("2. Modificar vuelo existente")
     print("3. Eliminar un vuelo existente")
-    print("4. Vuelos por mes")
+    print("4. Consultas de administrador")
     print("5. Cerrar sesión\n")
 
     opcion = int(input("Ingrese una opción: "))
@@ -45,39 +49,112 @@ def menu_administrador():
 
     return opcion
 
+def menu_Consultas_Administrador(): 
+
+    """Función para consultas del administrador"""
+
+    print("MENÚ CONSULTAS\n")
+    print("1. Ver Reservas existentes de clientes")
+    print("2. Ver Vuelos existentes")
+    print("3. Buscar pasajero por ID")
+    print("4. Ver pasajeros por vuelo")
+    print("5.Ver cantidad de vuelos por mes")
+    print("6. Volver al menú anterior")
+    
+    opcion = input("Seleccione una opción: ") #Input para que el usuario seleccione una opción
+    
+    while opcion not in ["1", "2", "3", "4", "5","6"]: #Bucle para ingresar nuevamente la opción si el usuario ingresa un número que no está en las opciones
+        print("Opción inválida. Intente nuevamente.\n")
+        opcion = input("Seleccione una opción: ")
+    int(opcion)
+    return opcion #Devuelve opción
+
+
 def login_administrador():
      
-    """Funcion de log in para administradores"""
+    """Funcion de log in para administradores """
     while True:
         email = input("Email: ")
+
+        #Validamos el formato del mail ingresado con re.match
+        while re.match(r"^[\w\.-]+@[\w\.-]+\.\w+$", email) is None:
+            print("Formato de email inválido")
+            email = input("Email: ")
         contraseña = input("Contraseña: ")
 
+        #Busca si hay un administrador con las credenciales puestas.
         for administrador in administradores:
             if administrador[2] == email and administrador[3] == contraseña:
                 print("Login correcto.")
                 return administrador
+        
+        print("Credenciales incorrectas.")
 
-        print("Credenciales incorrectas")
 
+   
+   
+   
 def administrador():
-   
-   """Gestiona las acciones disponibles para el administrador de la aerolínea,
-     mostrando un menú de opciones y ejecutando la funcionalidad correspondiente
-     según la selección del usuario."""
-   
-   seleccion = menu_administrador() 
-   if seleccion == 1:
-        crearVuelo()
-   elif seleccion == 2:
-        modificarVuelo()
-   elif seleccion == 3:
-       eliminarVuelo()
-   elif seleccion == 4:
-       mes = int(input("Ingrese el mes a consultar: "))
-       contar_vuelos_por_mes(mes)
-   elif seleccion == 5:
-       print("Sesión cerrada.")
+    """Gestiona las acciones disponibles para el administrador de la aerolínea, mostrando un menú de opciones y ejecutando la funcionalidad correspondiente según la selección del usuario."""
 
+    sesion_activa = True # SESION DENTRO DEL MENU PRINCIPAL DE ADMINISTRADOR 
+    sesion_activa2 = True # SESION DENTRO DEL MENU DE CONSULTAS DEL ADMINISTRADOR 
+
+    while sesion_activa:
+       
+        seleccion = menu_administrador() #MENU PRINCIPAL DE ADMINISTRADOR
+
+        if seleccion == 1:
+            crearVuelo()
+
+            input("Presione enter para continuar")
+
+        elif seleccion == 2:
+            modificarVuelo()
+            input("Presione enter para continuar")
+
+
+        elif seleccion == 3:
+            eliminarVuelo()
+            input("Presione enter para continuar")
+
+
+        elif seleccion == 4:
+            sesion_activa2 = True
+
+            while sesion_activa2:
+                seleccion = menu_Consultas_Administrador() #MENU DE CONSULTAS DEL ADMINISTRADOR 
+
+                if seleccion == 1:
+                    visualizarReservas()
+                    input("Presione enter para continuar.")
+
+                elif seleccion == 2:
+                    visualizarVuelos()
+                    input("Presione enter para continuar.")
+
+                elif seleccion == 3:
+                    pasajerosPorID()
+                    input("Presione enter para continuar.")
+
+                elif seleccion == 4:
+                    pasajerosPorVuelo()
+                    input("Presione enter para continuar.")
+
+                elif seleccion == 5:
+                    mes = int(input("Ingrese el mes a consultar: "))
+                    contar_vuelos_por_mes(mes)
+                    input("Presione enter para continuar.")
+
+                elif seleccion == 6:
+                    sesion_activa2 = False
+
+        elif seleccion == 5:
+            print("Sesión cerrada.")
+            sesion_activa = False
+
+    return False
+    
 def menuCliente(): 
     
     """Función para mostrar el menú a el cliente"""
@@ -96,29 +173,23 @@ def menuCliente():
         
     return opcion
 
-def menuConsultas(): 
-    
-    """Función para mostrar el menú de consultas"""
-    print("\nMENÚ CONSULTAS\n")
+def menuConsultas(): #Función para consultas del usuario
+    print("MENÚ CONSULTAS\n")
     print("1. Ver una reserva")
     print("2. Ver todas mis reservas")
     print("3. Ver millas")
     print("4. Ver datos personales")
     print("5. Volver al menú anterior")
     
-    opcion = input("\nSeleccione una opción: ") #Input para que el usuario seleccione una opción
+    opcion = input("Seleccione una opción: ") #Input para que el usuario seleccione una opción
     
     while opcion not in ["1", "2", "3", "4", "5"]: #Bucle para ingresar nuevamente la opción si el usuario ingresa un número que no está en las opciones
         print("Opción inválida. Intente nuevamente.\n")
-        opcion = input("\nSeleccione una opción: ")
+        opcion = input("Seleccione una opción: ")
         
     return opcion #Devuelve opción
 
-def usuario(pasajero): 
-    """Gestiona las acciones disponibles para el usuario registrado en la aerolínea,
-     mostrando un menú de cliente y también menú de consultas, ejecutando la funcionalidad correspondiente
-     según la selección del usuario."""
-     
+def usuario(pasajero): #Función del usuario
     sesion_activa = True #Sesión activa actúa como flag para saber si el usuario quiere continuar en el menu del cliente o volver al menú principal de bienvenida
     sesion_activa2 = True #Sesión activa actúa como flag para saber si el usuario quiere continuar en el menu de consultas o volver al menú de cliente 
     dni = pasajero[1] #Obtenemos dni de pasajero
@@ -130,7 +201,7 @@ def usuario(pasajero):
         if seleccion == "1":
             crear_reserva(pasajero) #llamo función para crear reserva
         if seleccion == "2":
-            cancelar_reserva(pasajero) #llamo función para cancelar una reserva
+            cancelar_reserva() #llamo función para cancelar una reserva
         if seleccion == "3":
             while sesion_activa2 == True: #Bucle para continuar en menuConsultas
                 seleccion = menuConsultas()
@@ -139,7 +210,7 @@ def usuario(pasajero):
                     consulta_reserva() #llamo función para consultar una reserva a partir de su ID
                 if seleccion == "2":
                     MisReservas(dni) #llamo función para visualizar todas las reservas del pasajero a partir de su dni
-                    input ("Presione enter para continuar... ")
+                    input ("Presione enter para continuar: ")
                 if seleccion == "3":
                     verMillas(pasajero) #llamo función para visualizar millas de un pasajero
                 if seleccion == "4":

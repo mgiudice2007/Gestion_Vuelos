@@ -4,16 +4,16 @@
 # RESERVAS 
 # ---------
 reservas = [
-    [1000, 3491, "Juan Perez", "12345678", 2, 3, 1, 1, "Sin equipaje", "av1"],
-    [1001, 3495, "Maria Gomez", "23456789", 5, 1, 15, 2, "Equipaje bodega", "av3"],
-    [1002, 3493, "Carlos Diaz", "34567890", 10, 4, 5, 1, "Equipaje de mano", "av2"],
-    [1003, 3503, "Ana Lopez", "45678901", 7, 2, 10, 2, "Equipaje bodega", "av4"],
-    [1004, 3497, "Lucia Fernandez", "56789012", 12, 6, 20, 2, "Sin equipaje", "av5"],
-    [1005, 3492, "Pedro Ramirez", "67890123", 3, 2, 1, 1, "Equipaje de mano", "av1"],
-    [1006, 3505, "Juan Perez", "12345678", 6, 4, 3, 2, "Sin equipaje", "av3"],
-    [1007, 3501, "Maria Gomez", "23456789", 8, 1, 25, 1, "Equipaje bodega", "av1"],
-    [1008, 3498, "Carlos Diaz", "34567890", 14, 5, 20, 2, "Equipaje de mano", "av5"],
-    [1009, 3504, "Ana Lopez", "45678901", 9, 3, 10, 2, "Sin equipaje", "av4"]
+    [1000, 3491, "Juan Perez", "12345678", 2, 3, 1, 1, "Sin equipaje", "av1", "1"],
+    [1001, 3495, "Maria Gomez", "23456789", 5, 1, 15, 2, "Equipaje bodega", "av3", "2"],
+    [1002, 3493, "Carlos Diaz", "34567890", 10, 4, 5, 1, "Equipaje de mano", "av2", "1"],
+    [1003, 3503, "Ana Lopez", "45678901", 7, 2, 10, 2, "Equipaje bodega", "av4", "2"],
+    [1004, 3497, "Lucia Fernandez", "56789012", 12, 6, 20, 2, "Sin equipaje", "av5", "2"],
+    [1005, 3492, "Pedro Ramirez", "67890123", 3, 2, 1, 1, "Equipaje de mano", "av1", "1"],
+    [1006, 3505, "Juan Perez", "12345678", 6, 4, 3, 2, "Sin equipaje", "av3", "2"],
+    [1007, 3501, "Maria Gomez", "23456789", 8, 1, 25, 1, "Equipaje bodega", "av1", "1"],
+    [1008, 3498, "Carlos Diaz", "34567890", 14, 5, 20, 2, "Equipaje de mano", "av5", "2"],
+    [1009, 3504, "Ana Lopez", "45678901", 9, 3, 10, 2, "Sin equipaje", "av4", "2"]
 ]
 
 """Contador de reservas funciona como un contador que genera el ID de la reserva"""
