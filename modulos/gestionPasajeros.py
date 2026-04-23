@@ -32,6 +32,6 @@ def  consultarDatosPasajero():
         else: 
             print("El dni ingresado no corresponde a ningun usuario")
 
-
+ 
 
 
