@@ -2,6 +2,7 @@ from .gestionVuelos import vuelos
 from .gestionAsientos import mostrar_matriz, reservar_asiento, matrices_aviones
 from .data import reservas, contador_reserva, destinos
 from .consultas import sumarMillas, canjear_millas, restarMillas
+from .validaciones import cargar_json
 
 def crear_reserva(pasajero):
     print("\n--- NUEVA RESERVA ---")
@@ -192,25 +193,33 @@ def crear_reserva(pasajero):
             print("Entrada inválida, ingrese 's' o 'n'")
 
     # 9. GUARDAR RESERVA
+    
     id_reserva = contador_reserva[0]
     contador_reserva[0] += 1
 
-    nueva_reserva = [
-        id_reserva,
-        vuelo_elegido[0],
-        nombre,
-        dni,
-        fila,
-        columna,
-        vuelo_elegido[3],
-        vuelo_elegido[4],
-        tipo_equipaje,
-        vuelo_elegido[6], 
-        tipo  
-    ]
+    nueva_reserva = {
+    "id_reserva": id_reserva,
+    "id_vuelo": vuelo_elegido[0],
+    "nombre": nombre,
+    "dni": dni,
+    "fila": fila,
+    "columna": columna,
+    "dia": vuelo_elegido[3],
+    "mes": vuelo_elegido[4],
+    "equipaje": tipo_equipaje,
+    "avion": vuelo_elegido[6],
+    "tipo": tipo
+}
 
 
     reservas.append(nueva_reserva)
+
+    cargar_json(
+    "reservas.json",
+    str(vuelo_elegido[0]),
+    nueva_reserva
+)
+
     
     sumarMillas(pasajero, vuelo_elegido)
 
@@ -234,7 +243,7 @@ def liberar_asiento(matriz, fila, columna):
 def cancelar_reserva(pasajero):
 
     while True:
-        numero_reserva = input("Ingrese número de reserva a cancelar (4 dígitos): ")
+        numero_reserva = input("\nIngrese número de reserva a cancelar (4 dígitos): ")
 
         if not numero_reserva.isdigit():
             print("Error: debe ingresar solo números.\n")
