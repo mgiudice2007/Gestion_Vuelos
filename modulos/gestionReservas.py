@@ -87,8 +87,6 @@ def crear_reserva(pasajero):
             return
 
     # 5. ELEGIR ASIENTO
-    # "avion" puede venir como string ("av4") en los vuelos precargados,
-    # o como dict completo si lo creó crearVuelo() en gestionVuelos.py
     avion_id = vuelo_elegido["avion"]
     if isinstance(avion_id, dict):
         avion_id = avion_id.get("nroAvion")
@@ -214,10 +212,12 @@ def crear_reserva(pasajero):
 
     reservas.append(nueva_reserva)
 
+    
     cargar_json(
-        "reservas.json",
-        str(vuelo_elegido["codigo"]),
+        "data/reservas.json",
+        str(id_reserva),
         nueva_reserva
+
     )
 
     sumarMillas(pasajero, vuelo_elegido)
