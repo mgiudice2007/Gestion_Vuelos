@@ -1,84 +1,79 @@
-import random
+"""Mapa de asientos de cada vuelo: una matriz con "D" (disponible) y "R" (reservado)."""
+from .data import cargar
 
-def crear_matriz():
-    """Función para crear una matriz de asientos con valores aleatorios "D" (disponible) y "R" (reservado)"""
-    matriz = []
-    for i in range(27):
-        fila = []
-        for j in range(7):
-            if random.randint(0, 1) == 0:
-                fila.append("D")
-            else:
-                fila.append("R")
-        matriz.append(fila)
+COLUMNAS = 6  # Asientos por fila (A B C - D E F)
+
+
+def crear_matriz(filas, columnas):
+    """Crea una matriz con todos los asientos disponibles."""
+    return [["D"] * columnas for _ in range(filas)]
+
+
+def matriz_del_vuelo(id_vuelo):
+    """Arma el mapa de asientos de un vuelo: el tamaño sale del avión y los ocupados, de sus reservas."""
+    vuelos = cargar("vuelos")
+    aviones = cargar("aviones")
+    reservas = cargar("reservas")
+
+    avion = aviones[vuelos[id_vuelo]["avion"]]
+    filas = avion["cantAsientos"] // COLUMNAS
+    matriz = crear_matriz(filas, COLUMNAS)
+
+    for reserva in reservas.values():
+        if reserva["id_vuelo"] == id_vuelo:
+            reservar_asiento(matriz, reserva["fila"], reserva["columna"])
+
     return matriz
 
 
 def mostrar_matriz(matriz):
-    """Función para mostrar la matriz de asientos de manera legible."""
-    print("\n      1  2  3  4  5  6  7")
+    """Muestra la matriz de asientos de manera legible."""
+    print("\n        " + "  ".join(str(c + 1) for c in range(len(matriz[0]))))
 
-    for i in range(27):
-        print(f"{i + 1:3}   ", end="")
-
-        for j in range(7):
+    for i in range(len(matriz)):
+        print(f"{i + 1:3}     ", end="")
+        for j in range(len(matriz[i])):
             print(f"{matriz[i][j]:2}", end=" ")
-
         print()
+
+    print("\nD = disponible   R = reservado")
 
 
 def reservar_asiento(matriz, fila, columna):
-    """Función para reservar un asiento específico en la matriz."""
-
-    if fila < 1 or columna < 1:
-        print("La fila y columna deben ser mayores a 0.")
+    """Marca un asiento como reservado. Devuelve False si no existe o ya estaba ocupado."""
+    if fila < 1 or columna < 1 or fila > len(matriz) or columna > len(matriz[0]):
         return False
 
-    fila -= 1
-    columna -= 1
-
-    if fila >= 27 or columna >= 7:
-        print("La fila o columna ingresada no existe.")
+    if matriz[fila - 1][columna - 1] == "R":
         return False
 
-    if matriz[fila][columna] == "D":
-        matriz[fila][columna] = "R"
-        print("El asiento ha sido reservado correctamente.")
-        return True
-    
-    if matriz[fila][columna] == "R":
-        print("El asiento se encuentra ocupado, elija otro.")
-
-    return False
+    matriz[fila - 1][columna - 1] = "R"
+    return True
 
 
 def pedir_asiento(matriz):
-    """Pide al usuario un asiento válido hasta que se reserve correctamente"""
-
+    """Pide un asiento libre con el formato fila,columna (ej: 3,5) hasta que sea válido."""
     while True:
+        partes = input("\nSeleccione fila y columna (ej: 3,5): ").split(",")
+
+        if len(partes) != 2:
+            print("Error: debe ingresar dos valores separados por coma (ej: 3,5)")
+            continue
+
         try:
-            fila = int(input("Ingrese fila: "))
-            columna = int(input("Ingrese columna: "))
+            fila = int(partes[0].strip())
+            columna = int(partes[1].strip())
         except ValueError:
-            print("Error: debe ingresar números")
+            print("Error: ambos valores deben ser números")
             continue
 
-        if fila < 1 or columna < 1 or fila > 27 or columna > 7:
-            print("Error: asiento fuera de rango. Ingrese otro.")
+        if fila < 1 or columna < 1 or fila > len(matriz) or columna > len(matriz[0]):
+            print(f"Error: el avión tiene {len(matriz)} filas y {len(matriz[0])} columnas.")
             continue
 
-        if reservar_asiento(matriz, fila, columna):
-            return fila, columna
+        if matriz[fila - 1][columna - 1] == "R":
+            print("El asiento está ocupado, elija otro.")
+            continue
 
-        print("Asiento ocupado, elija otro.")
-
-
-#se crea una matriz por avión
-matrices_aviones = {
-    "av1": crear_matriz(),
-    "av2": crear_matriz(),
-    "av3": crear_matriz(),
-    "av4": crear_matriz(),
-    "av5": crear_matriz(),
-    "av6": crear_matriz()
-}
+        print("Asiento seleccionado correctamente.")
+        return fila, columna

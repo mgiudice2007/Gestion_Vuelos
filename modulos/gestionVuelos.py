@@ -1,411 +1,286 @@
-#IMPORTACIONES
-from .data import destinos ,vuelos, aviones
-from .validaciones import validaciones, modificiar_archivo, cargar_json
-import calendar , random , json
+"""Programación de vuelos (administrador): crear, modificar, eliminar y contar vuelos."""
+import calendar
+import random
+from datetime import date
 from functools import reduce
 
+from .data import cargar, guardar, destinos, es_nacional
+from .validaciones import elegir_opcion, pedir_entero, validar_sn
+
+# Horarios posibles para programar vuelos
+horarios = ["08:30", "12:30", "20:30", "23:30"]
 
 
-#HORARIOS POSBILES PARA GENERAR VUELOS
-horarios = [ "8.30 AM" , "12.30 AM", "20.30 PM", "23.30 PM"]
+# ─────────────────────────────────────────────
+# FUNCIONES AUXILIARES
+# ─────────────────────────────────────────────
 
-# FUNCIONES DE VALIDACION 
+def fecha_del_vuelo(vuelo):
+    """Devuelve la fecha del vuelo como date."""
+    f = vuelo["fecha"]
+    return date(f["anio"], f["mes"], f["dia"])
 
-#Validacion para numero de vuelo
-def validar_nroVuelo():
-    
-    """Funcion para validar que numero de vuelo exista"""
 
+def vuelo_disponible(vuelo):
+    """Un vuelo se puede reservar si todavía no salió (los de hoy ya no se venden)."""
+    return fecha_del_vuelo(vuelo) > date.today()
+
+
+def texto_vuelo(id_vuelo, vuelo):
+    """Una línea con los datos del vuelo, para mostrar en listas."""
+    f = vuelo["fecha"]
+    return f"Vuelo {id_vuelo} | {vuelo['origen']} → {vuelo['destino']} | {f['dia']:02}/{f['mes']:02}/{f['anio']} {vuelo['horario']} hs"
+
+
+def validar_nroVuelo(vuelos):
+    """Pide un número de vuelo de 4 dígitos que exista. Devuelve None si se ingresa 0 para volver."""
     while True:
-        nroVuelo = input("\nIngrese el numero de vuelo: ").strip()
+        nroVuelo = input("\nIngrese el número de vuelo (0 para volver): ").strip()
 
-        if not nroVuelo:
-            print("No puede estar vacío")
+        if nroVuelo == "0":
+            return None
+
+        if not nroVuelo.isdigit() or len(nroVuelo) != 4:
+            print("El número de vuelo debe tener 4 dígitos.")
             continue
 
-        try:
-            nroVuelo = int(nroVuelo)
-        except ValueError:
-            print("Debe ser un número entero (sin puntos ni letras)")
+        if nroVuelo not in vuelos:
+            print("El vuelo ingresado no existe.")
             continue
 
-        if nroVuelo < 1000 or nroVuelo> 9999:
-            print("El número de vuelo debe tener 4 dígitos")
-            continue
+        return nroVuelo
 
-        return(nroVuelo)
-
-#Funciones que se invocan en las funciones principales de administrador  (CREAR, MODIFICAR, ELIMINAR VUELOS)
-
-def presentacion_programacion_vuelos():
-
-    "Funcion que presenta la plataforma de programacion de vuelos"
-
-    print("---------SISTEMA DE PROGRAMACION DE VUELOS---------------\n")
-    print("El sistema te guiará automáticamente mostrando solo opciones válidas según las reglas operativas para eficiencia logistica\n")
-
-    print("• Vuelos internacionales y Cabotaje:")
-    print("Hasta dos vuelos de ida y dos de vuelta por dia en distintos horarios determinados.\n")
-
-    print("• Domingos: no disponible programar vuelos. Aviones en MANTENIMIENTO\n ")
 
 def mostrar_opciones(lista):
-    """Funcion para visualizar opciones para un usuario"""
-    count=1
-    opciones = []
+    """Muestra una lista numerada y devuelve los números válidos."""
     for i in range(len(lista)):
-            opciones.append(count)
-            print(f"{count}. {lista[i]}\n")
-            count = count + 1
-    return (opciones)
-    
-def seleccion_OrigenDestino():
+        print(f"{i + 1}. {lista[i]}")
+    return list(range(1, len(lista) + 1))
 
-    """Funcion que asigna pide al administrador el origen y destino del vuelo"""
+
+def presentacion_programacion_vuelos():
+    """Presenta la plataforma de programación de vuelos."""
+    print("\n---------SISTEMA DE PROGRAMACIÓN DE VUELOS---------------\n")
+    print("El sistema te guía mostrando solo opciones válidas según las reglas operativas.\n")
+    print("• Cada avión puede hacer un solo vuelo por día y horario.")
+    print("• Domingos: no se programan vuelos. Aviones en MANTENIMIENTO.\n")
+
+
+def seleccion_OrigenDestino():
+    """Pide al administrador el origen y el destino del vuelo."""
     listaDestinos = list(destinos)
 
-    #MUESTRA DE OPCIONES DE ORIGEN 
-    print("------- NUEVO VUELO --------")
-    print("\n------SELECCION DE ORIGEN----\n\n")
+    print("\n------SELECCIÓN DE ORIGEN----\n")
+    eleccion = elegir_opcion(mostrar_opciones(listaDestinos))
+    origen = listaDestinos.pop(eleccion - 1)  # el origen no puede ser también el destino
 
-    #VALIDACION DE DATO
-    opciones = mostrar_opciones(listaDestinos)  #Opciones del usuario para poder validar
-    eleccion = validaciones(opciones)
-    while eleccion is False:
-        print("\n")
-        print("\n------SELECCION DE ORIGEN----\n\n")
-        opciones = mostrar_opciones(listaDestinos)
-        eleccion = validaciones(opciones)
-
-    #GUARDA ORIGEN   
-    origen = listaDestinos[eleccion - 1]
-    print(origen)
-
-    #MUESTRA DESTINOS POSIBLES  
-    print("\n------SELECCION DE DESTINO----\n\n")
-    listaDestinos.pop(eleccion-1) #Elimina de las opciones el origen
-    opciones = mostrar_opciones(listaDestinos)
-    eleccion  = validaciones(opciones)
-
-    while eleccion is False:
-        print("\n------SELECCION DE DESTINO----\n\n")
-        print("\n")
-        opciones = mostrar_opciones(listaDestinos)
-        eleccion = validaciones(opciones)
-
-    #GUARDA DESTINO
+    print("\n------SELECCIÓN DE DESTINO----\n")
+    eleccion = elegir_opcion(mostrar_opciones(listaDestinos))
     destino = listaDestinos[eleccion - 1]
 
-    return(origen,destino)
+    return origen, destino
+
 
 def seleccion_horario():
+    """Pide uno de los horarios posibles."""
+    print("\n------SELECCIÓN DE HORARIO----\n")
+    eleccion = elegir_opcion(mostrar_opciones(horarios))
+    return horarios[eleccion - 1]
 
-    print("\n------SELECCION DE HORARIO----\n\n")
-    opciones = mostrar_opciones(horarios)
-    eleccion = validaciones(opciones)
-    while eleccion is False:
-        print("\n------SELECCION DE HORARIO----\n\n")
-        opciones = mostrar_opciones(horarios)
-        eleccion = validaciones(opciones)
-    horario = horarios[eleccion -1]
 
-    return(horario)
+def tipo_vuelo(origen, destino):
+    """El tipo de vuelo depende de si sale y llega al mismo país."""
+    return "nacional" if es_nacional(origen, destino) else "internacional"
 
-def tipo_vuelo(origen,destino):
- 
-    """Funcion que asigna que tipo de vuelo es el que se esta programando en base a su orgien y destino"""
-
-    internacionales = ["MADRID, ESPAÑA", "PEKÍN, CHINA", "ROMA, ITALIA","LYON, FRANCIA", "CARACAS, VENEZUELA","BOGOTA, COLOMBIA"]
-
-    if (destino or origen) in internacionales:
-        tipoVuelo = " internacional"
-    else:
-        tipoVuelo = "nacional"
-  
-    return tipoVuelo
 
 def Asignacion_FechaVuelo():
-
-    """Funcion que pide fecha en la que se quiere programar el vuelo y valida si es posible segun las condiciones planteadas"""
-
-    while True:
-        # ---- MES ----
-        entrada = input("\nIngrese el mes del viaje (1-12): ").strip()
-
-        if not entrada or not entrada.isdigit():
-            print("Debe ingresar un número.")
-            continue
-
-        mes = int(entrada)
-
-        if mes < 1 or mes > 12:
-            print("Mes inválido.")
-            continue
-
-        break
+    """Pide la fecha del vuelo: no puede ser un día que ya pasó ni un domingo.
+    El año se calcula solo: si ese día ya pasó este año, es el del año que viene."""
+    hoy = date.today()
 
     while True:
+        mes = pedir_entero("\nIngrese el mes del viaje (1-12): ", 1, 12)
+        anio = hoy.year if mes >= hoy.month else hoy.year + 1
 
-        # ---- DÍA ----
-        print("\n")
-        print(calendar.month(2026, mes)) #Muestra calendario 
+        print()
+        print(calendar.month(anio, mes))  # muestra el calendario del mes
 
-        entrada = input("Ingrese el día del viaje: ").strip()
+        _, dias_en_mes = calendar.monthrange(anio, mes)
+        dia = pedir_entero("Ingrese el día del viaje: ", 1, dias_en_mes)
 
-        if not entrada or not entrada.isdigit():
-            print("Debe ingresar un número")
+        fecha = date(anio, mes, dia)
+
+        if fecha <= hoy:
+            print("No se puede programar un vuelo para hoy o un día que ya pasó.")
             continue
 
-        dia = int(entrada)
-
-        # validar cantidad real de días del mes
-        _, dias_en_mes = calendar.monthrange(2026, mes)
-
-        if dia < 1 or dia > dias_en_mes:
-            print("Día inválido para ese mes.")
+        if fecha.weekday() == 6:
+            print("No se puede programar un vuelo en domingo: el avión está en mantenimiento.")
             continue
 
-        # ---- DOMINGO ---- #Verifica que dia seleccionado no es domingo.
-        dia_semana = calendar.weekday(2026, mes, dia)
+        print(f"Fecha válida seleccionada: {dia:02}/{mes:02}/{anio}\n")
+        return {"dia": dia, "mes": mes, "anio": anio}
 
-        if dia_semana == 6:
-            print("No se puede programar un vuelo en domingo.")
-            print("El avión está en mantenimiento.")
-            continue
-        break 
-        
-    print(f"Fecha válida seleccionada: {dia}/{mes}/2026\n")
-    return (mes,dia)
-            
-def aviones_por_destino(tipoVuelo):
-    
-    """Funcion que asigna los aviones posibles de uso segun su tipo de vuelo"""
 
-    #AVIONES SEPARADOS POR TIPO DE VUELO (NACIONALES - INTERNACIONALES)
+def aviones_por_tipo(tipoVuelo):
+    """Devuelve los aviones que se usan para ese tipo de vuelo (nacional o internacional)."""
+    aviones = cargar("aviones")
+    return [nro for nro, avion in aviones.items() if avion["tipoUso"] == tipoVuelo]
 
-    avionesPosibles = []
 
-    for i in range(len(aviones)):
+def asignacion_avion(tipoVuelo, fecha, horario, id_vuelo_actual=None):
+    """Busca un avión libre para ese tipo de vuelo, día y horario. Devuelve None si no hay ninguno."""
+    vuelos = cargar("vuelos")
 
-       if aviones[i]["tipoUso"] == tipoVuelo:
-
-            avionesPosibles.append(aviones[i])
-    
-    return avionesPosibles
-
-def asignacion_avion(tipoVuelo, dia, mes, horario):
-
-    "Funcion que asigna el avion segun disponibilidad y teniendo en cuenta el destino "
-
-   #Listas de aviones para ese destino
-    aviones_posibles = aviones_por_destino(tipoVuelo)
-    
-    #Verifica cual de los aviones de la lista no esta en uso en las condiciones que puso el administrador.
-    for avion in aviones_posibles:
-        
+    for avion in aviones_por_tipo(tipoVuelo):
         ocupado = False
 
-        #Accedemos a los datos del vuelo por clave.
-        
-        for vuelo in vuelos:
-
-            if (
-                vuelo["avion"] == avion and
-                vuelo["fecha"]["dia"] == dia and
-                vuelo["fecha"]["mes"] == mes and
-                vuelo["horario"] == horario):
-                
+        for id_vuelo, vuelo in vuelos.items():
+            if id_vuelo == id_vuelo_actual:
+                continue  # al modificar un vuelo, su propio avión no cuenta como ocupado
+            if vuelo["avion"] == avion and vuelo["fecha"] == fecha and vuelo["horario"] == horario:
                 ocupado = True
-        
+                break
+
         if not ocupado:
             return avion
-    
+
     return None
 
-#Implementacion de reduce
-def contar_vuelos_por_mes():
 
-    """ Funcion encargada de contar los vuelos"""
-    while True:
-        # ---- MES ----
-        entrada = input("\nIngrese el mes (1-12): ").strip()
-
-        if not entrada or not entrada.isdigit():
-            print("Debe ingresar un número.")
-            continue
-
-        mes = int(entrada)
-
-        if mes < 1 or mes > 12:
-            print("Mes inválido.")
-            continue
-
-        break
-    vuelos_del_mes = list(filter(lambda vuelo: vuelo[4] == mes, vuelos))
-    
-    total = reduce(lambda acumulado, vuelo: acumulado + 1, vuelos_del_mes, 0)
-    
-    print("\n"
-        f"Vuelos programados en el mes {mes}: {total}\n")
-
-#Funciones para ADMINISTRADOR 
-
-#Funcion para crear vuelos.
-
-def crearVuelo():
-
-    """Funcion que le permite al administrador crear vuelos y guardarlos en la base de datos (vuelos) """
-    
-    while True: 
-
-        presentacion_programacion_vuelos()
-
-        origen,destino= seleccion_OrigenDestino()
-
-        tipoVuelo = tipo_vuelo(origen,destino)
-
-        mes,dia = Asignacion_FechaVuelo()
-
-        horario = seleccion_horario()
-
-        avion = asignacion_avion(tipoVuelo, dia, mes, horario)
-
-        if  avion == None:
-         print("Vuelo no pudo ser guardado, todos los aviones estan ocupados para condiciones ingresadas")
-         continue
-
-        break
-    
-    
-
-    #Asignacion de nro de identificacion del vuelo.
-    idVuelo= random.randint(1000, 9999)
-
-    #Para que el ID del vuelo sea unico verificamos en la lista VUELOS que ese ID no este utilizado.
-
-    for vuelo in vuelos:
-        #Miramos si esta sino volvemos a generar otro hasta que no se repita.
-        while idVuelo in vuelo:
-            idVuelo= random.randint(1000, 9999)
-    
-    vuelo = {
-            "origen": origen,
-            "destino": destino,
-
-            "fecha": {
-                "dia": dia,
-                "mes": mes,
-                "anio": 2026
-            },
-            "avion": avion
-    }
-
-    cargar_json("data/vuelos.json",idVuelo,vuelo)
-
-   
-        
-    # MOSTRAR RESUMEN
-
-    print("\n-------- RESUMEN --------\n")
-    print("NUMERO DE VUELO:", idVuelo)
-    print("ORIGEN:", origen)
-    print("DESTINO:", destino )
-    print("FECHA:", dia,"/", mes,"/",2026)
-    print("HORARIO:", horario)
-    print("AVION ASIGNADO:", avion)
+def mostrar_resumen(id_vuelo, vuelo, titulo):
+    f = vuelo["fecha"]
+    print(f"\n-------- {titulo} --------\n")
+    print("NÚMERO DE VUELO:", id_vuelo)
+    print("ORIGEN:", vuelo["origen"])
+    print("DESTINO:", vuelo["destino"])
+    print("TIPO:", vuelo["tipo"])
+    print(f"FECHA: {f['dia']:02}/{f['mes']:02}/{f['anio']}")
+    print("HORARIO:", vuelo["horario"])
+    print("AVIÓN ASIGNADO:", vuelo["avion"])
     print("\n--------------------------\n")
 
-    print("¡El vuelo se guardo exitosamente!")
+
+# ─────────────────────────────────────────────
+# FUNCIONES DEL ADMINISTRADOR
+# ─────────────────────────────────────────────
+
+def crearVuelo():
+    """Crea un vuelo y lo guarda en vuelos.json"""
+    presentacion_programacion_vuelos()
+
+    origen, destino = seleccion_OrigenDestino()
+    tipo = tipo_vuelo(origen, destino)
+
+    while True:
+        fecha = Asignacion_FechaVuelo()
+        horario = seleccion_horario()
+        avion = asignacion_avion(tipo, fecha, horario)
+
+        if avion is not None:
+            break
+
+        print("Todos los aviones están ocupados para esa fecha y horario. Elija otra.")
+
+    vuelos = cargar("vuelos")
+
+    # Número de vuelo aleatorio de 4 dígitos que no esté usado
+    id_vuelo = str(random.randint(1000, 9999))
+    while id_vuelo in vuelos:
+        id_vuelo = str(random.randint(1000, 9999))
+
+    vuelo = {
+        "tipo": tipo,
+        "origen": origen,
+        "destino": destino,
+        "fecha": fecha,
+        "horario": horario,
+        "avion": avion,
+    }
+
+    vuelos[id_vuelo] = vuelo
+    guardar("vuelos", vuelos)
+
+    mostrar_resumen(id_vuelo, vuelo, "RESUMEN")
+    print("¡El vuelo se guardó exitosamente!")
 
 
-#Funcion para modificar un vuelo 
 def modificarVuelo():
+    """Permite cambiar la fecha o el horario de un vuelo. El avión se vuelve a asignar según disponibilidad."""
+    vuelos = cargar("vuelos")
+    id_vuelo = validar_nroVuelo(vuelos)
+    if id_vuelo is None:
+        return
 
-    """Funcion que permite al administrador modificar Fecha/Hora de un vuelo """
-    
-    idVuelo= validar_nroVuelo()
-    idVuelo = str(idVuelo)
-    with open ("data/vuelos.json","r",encoding="utf-8") as archivo:
-        vuelos = json.load(archivo)
-    while idVuelo not in vuelos:
-        print("El vuelo ingresado no existe")
-        idVuelo= validar_nroVuelo()
-        idVuelo = str(idVuelo)
-    
-    
-    opciones=[1,2] #opciones de ingreso del usuario
+    vuelo = vuelos[id_vuelo]
+    mostrar_resumen(id_vuelo, vuelo, "VUELO ACTUAL")
 
-    print("Ingrese el numero correspondiente al dato a modificar:\n" f"1. Fecha\n" f"2. Hora\n")
-    
-    datoAmodificar= validaciones(opciones)
+    print("¿Qué dato quiere modificar?\n")
+    print("1. Fecha")
+    print("2. Horario")
+    dato = elegir_opcion([1, 2])
 
-    while datoAmodificar is False:
-        print("Ingrese el numero correspondiente al dato a modificar:\n" f"1. Fecha\n" f"2. Hora\n")
-        datoAmodificar= validaciones(opciones)
+    fecha = Asignacion_FechaVuelo() if dato == 1 else vuelo["fecha"]
+    horario = seleccion_horario() if dato == 2 else vuelo["horario"]
 
-    if datoAmodificar==1:
-        #Invocamos funcion para pedir nueva fecha en que se quiere generar el vuelo.
-        mes,dia=Asignacion_FechaVuelo()  
+    avion = asignacion_avion(vuelo["tipo"], fecha, horario, id_vuelo)
 
-        modificiar_archivo(1,"data/vuelos.json",idVuelo,"fecha", "mes",mes)
-        modificiar_archivo(1,"data/vuelos.json",idVuelo,"fecha","dia",dia)
+    if avion is None:
+        print("No se pudo modificar: todos los aviones están en uso para esa fecha y horario.")
+        return
 
-        with open ("data/vuelos.json","r",encoding="utf-8") as archivo:
-            vuelos = json.load(archivo)
-        vuelo = vuelos[idVuelo]
+    # Si cambia el avión y ya hay pasajeros, sus asientos tienen que existir en el avión nuevo
+    if avion != vuelo["avion"]:
+        reservas = cargar("reservas")
+        asientos = cargar("aviones")[avion]["cantAsientos"]
+        if any(r["id_vuelo"] == id_vuelo and r["fila"] * 6 > asientos for r in reservas.values()):
+            print("No se pudo modificar: el único avión libre es más chico y no entran los pasajeros.")
+            return
 
-        print("NUMERO DE VUELO:", idVuelo)
-        print("\n--- RESUMEN DE VUELO MODIFICADO ---\n")
-        print("ORIGEN:", vuelo["origen"])
-        print("DESTINO:", vuelo["destino"] )
-        print("FECHA:", dia,"/", mes,"/",2026)
-        
+    vuelo["fecha"] = fecha
+    vuelo["horario"] = horario
+    vuelo["avion"] = avion
+    guardar("vuelos", vuelos)
 
-        print("Dia del vuelo se ha modificado con exito")
+    mostrar_resumen(id_vuelo, vuelo, "VUELO MODIFICADO")
+    print("El vuelo se modificó con éxito.")
 
-    else: #CASO DE QUERER MODIFICAR EL HORARIO
-        vuelo = vuelos [idVuelo]
-        horario=seleccion_horario()
-        tipoVuelo = vuelo["tipo"]
-        mes = vuelo ["fecha"]["dia"]
-        dia = vuelo["fecha"]["mes"]
-        #VALIDAR EL AVION QUE ESTE DISPONIBLE A ESE HORARIO 
-        avion = asignacion_avion(tipoVuelo, dia, mes, horario)
-
-        if  avion == None:
-            print("Vuelo no pudo ser modificado")
-            print("Todos los aviones estan en uso para las condiciones ingresadas.")
-        else:
-
-            modificiar_archivo(2,"data/vuelos.json",idVuelo,"horario",horario)
-            modificiar_archivo(2,"data/vuelos.json",idVuelo,"avion",dia)
-            
-            print("\n--- RESUMEN DE VUELO MODIFICADO ---\n")
-            print("NUMERO DE VUELO:", idVuelo)
-            print("ORIGEN:", vuelo["origen"])
-            print("DESTINO:", vuelo["destino"])
-            print("FECHA:", dia,"/", mes,"/",2026)
-            print("HORARIO", horario)
-           
-
-            print("Horario del vuelo se modifico con exito")
-
-#Funcion para eliminar un vuelo
 
 def eliminarVuelo():
-    while True:
-        nroVuelo = validar_nroVuelo()
-        encontrado = False
+    """Elimina un vuelo. Si tiene reservas, se avisa y se cancelan junto con el vuelo."""
+    vuelos = cargar("vuelos")
+    id_vuelo = validar_nroVuelo(vuelos)
+    if id_vuelo is None:
+        return
 
-        for v in vuelos:
-            if v[0] == nroVuelo:
-                vuelos.remove(v)
-                print("Vuelo eliminado correctamente.")
-                encontrado = True
-                break
-        
-        if encontrado:
-            break
-        else:
-            print("No existe ese vuelo.")
-            return
+    print(texto_vuelo(id_vuelo, vuelos[id_vuelo]))
+
+    reservas = cargar("reservas")
+    del_vuelo = [nro for nro, r in reservas.items() if r["id_vuelo"] == id_vuelo]
+
+    if del_vuelo:
+        print(f"\nAtención: este vuelo tiene {len(del_vuelo)} reserva(s), que también se van a cancelar.")
+
+    if not validar_sn("¿Confirma que quiere eliminar el vuelo? (s/n): "):
+        print("No se eliminó el vuelo.")
+        return
+
+    for nro in del_vuelo:
+        del reservas[nro]
+
+    del vuelos[id_vuelo]
+    guardar("reservas", reservas)
+    guardar("vuelos", vuelos)
+    print("Vuelo eliminado correctamente.")
+
+
+# Implementación de filter y reduce
+def contar_vuelos_por_mes():
+    """Cuenta cuántos vuelos hay programados en un mes."""
+    mes = pedir_entero("\nIngrese el mes (1-12): ", 1, 12)
+    vuelos = cargar("vuelos")
+
+    vuelos_del_mes = list(filter(lambda vuelo: vuelo["fecha"]["mes"] == mes, vuelos.values()))
+    total = reduce(lambda acumulado, vuelo: acumulado + 1, vuelos_del_mes, 0)
+
+    print(f"\nVuelos programados en el mes {mes}: {total}\n")

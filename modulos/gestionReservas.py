@@ -1,282 +1,229 @@
-from .gestionVuelos import vuelos
-from .gestionAsientos import mostrar_matriz, reservar_asiento, matrices_aviones
-from .data import reservas, contador_reserva, destinos
-from .consultas import sumarMillas, canjear_millas, restarMillas
+"""Reservas del cliente: crear (con resumen de compra y método de pago) y cancelar."""
+from .consultas import sumarMillas, usarMillas, restarMillas, canjear_millas, MisReservas
+from .data import cargar, guardar, destinos, pais_de
+from .gestionAsientos import matriz_del_vuelo, mostrar_matriz, pedir_asiento
+from .gestionVuelos import vuelo_disponible, texto_vuelo
+from .validaciones import elegir_opcion, validar_sn
 
-def crear_reserva(pasajero):
-    print("\n--- NUEVA RESERVA ---")
+PRECIO_BASE = {"1": 70000, "2": 140000}  # 1 = nacional, 2 = internacional
 
-    # 1. BUSCAR PASAJERO
-    nombre = pasajero [0]
-    dni = pasajero[1]
-    email = pasajero[2]
+EQUIPAJES = {
+    1: ("Sin equipaje", 0),
+    2: ("Equipaje de mano", 10000),
+    3: ("Equipaje de bodega", 20000),
+}
 
-    #SELECCIÓN DE VUELO
-    # 1. Elegir origen desde lista cerrada
+
+def pesos(monto):
+    """70000 -> '$70.000'"""
+    return f"${monto:,}".replace(",", ".")
+
+
+def nuevo_numero_reserva(reservas):
+    """El número de reserva es el siguiente al más alto que existe (empieza en 1000)."""
+    return str(max([int(nro) for nro in reservas] + [999]) + 1)
+
+
+# ─────────────────────────────────────────────
+# CREAR RESERVA
+# ─────────────────────────────────────────────
+
+def elegir_vuelo():
+    """Pide origen y tipo de vuelo y muestra los vuelos disponibles. Devuelve (id_vuelo, vuelo, tipo) o None."""
+
+    # 1. ORIGEN desde una lista cerrada
     print("\nSeleccione origen:\n")
     for i in range(len(destinos)):
-        print(i, "-", destinos[i])
+        print(f"{i + 1}. {destinos[i]}")
+    origen = destinos[elegir_opcion(list(range(1, len(destinos) + 1))) - 1]
+    pais_origen = pais_de(origen)
 
-    while True:
-        opcion = input("\nSeleccione origen: ").strip()
-        if opcion.isdigit() and int(opcion) in range(len(destinos)):
-            opcion = int(opcion)
-            break
-        print("Opción inválida, ingrese un número del 0 al", len(destinos) - 1)
-
-    origen = destinos[opcion]               
-
-
-    if "ARGENTINA" in origen:
-        pais_origen = "ARGENTINA"
-    elif "ESPAÑA" in origen:
-        pais_origen = "ESPAÑA"
-    elif "CHINA" in origen:
-        pais_origen = "CHINA"
-            
-    #Tipo de vuelo
+    # 2. TIPO DE VUELO
     print("\nTipos de vuelo:\n")
     print("1. Vuelos con destino nacional")
-    print("2. Vuelos con destino internacional\n")
+    print("2. Vuelos con destino internacional")
+    tipo = str(elegir_opcion([1, 2]))
 
-    tipo = input("Seleccione una opción: ")
-
-    while tipo not in ["1", "2"]:
-        print("Opción inválida")
-        tipo = input("Seleccione: ")
-        
-    print("\nVuelos disponibles:\n")
-
-    #implementación de FILTER
-    pais_origen = origen.split(",")[1]
-    vuelos_disponibles = list(filter(
-    lambda vuelo: vuelo[1] == origen and (
-        (tipo == "1" and vuelo[2].split(",")[1] == pais_origen and vuelo[2] != origen) or
-        (tipo == "2" and vuelo[2].split(",")[1] != pais_origen)
-    ),
-    vuelos
+    # 3. VUELOS DISPONIBLES: implementación de FILTER con lambda
+    vuelos = cargar("vuelos")
+    disponibles = list(filter(
+        lambda item: item[1]["origen"] == origen
+        and vuelo_disponible(item[1])
+        and ((tipo == "1" and pais_de(item[1]["destino"]) == pais_origen)
+             or (tipo == "2" and pais_de(item[1]["destino"]) != pais_origen)),
+        vuelos.items(),
     ))
-                    
-    if len(vuelos_disponibles) == 0:
-       print("No hay vuelos disponibles para esa selección.")
-       return
-   
-    #implementación de MAP()
-    def mostrar_vuelo(v):
-        return f"{v[0]} | {v[1]} → {v[2]} | {v[3]}/{v[4]} | {v[5]} hs"
 
-    vuelos_mostrables = list(map(mostrar_vuelo, vuelos_disponibles))
+    if len(disponibles) == 0:
+        print("\nNo hay vuelos disponibles para esa selección.")
+        return None
 
-    for i in range(len(vuelos_mostrables)):
-        print(i, "-", vuelos_mostrables[i])
+    disponibles.sort(key=lambda item: (item[1]["fecha"]["anio"], item[1]["fecha"]["mes"], item[1]["fecha"]["dia"]))
 
-    while True:
-        opcion = input("\nSeleccione vuelo: ").strip()
-        if opcion.isdigit() and int(opcion) in range(len(vuelos_disponibles)):
-            opcion = int(opcion)
-            break
-        print("Opción inválida, ingrese un número del 0 al", len(vuelos_disponibles) - 1)
+    # implementación de MAP para armar el texto de cada vuelo
+    print("\nVuelos disponibles:\n")
+    for i, texto in enumerate(map(lambda item: texto_vuelo(item[0], item[1]), disponibles), start=1):
+        print(f"{i}. {texto}")
 
-    vuelo_elegido = vuelos_disponibles[opcion] 
+    id_vuelo, vuelo = disponibles[elegir_opcion(list(range(1, len(disponibles) + 1))) - 1]
+    return id_vuelo, vuelo, tipo
 
-    for reserva in reservas:
-        if reserva[1] == vuelo_elegido[0] and reserva[3] == dni:
-            print("\nYa tenés una reserva para este vuelo.")
-            input("Presione enter para continuar...")
-            return
-    
-    # 5. ELEGIR ASIENTO
-    matriz = matrices_aviones[vuelo_elegido[6]]
+
+def elegir_equipaje():
+    print("\nSeleccione tipo de equipaje:\n")
+    for opcion, (nombre, recargo) in EQUIPAJES.items():
+        print(f"{opcion}. {nombre}" + (f": {pesos(recargo)}" if recargo else ""))
+    return EQUIPAJES[elegir_opcion(list(EQUIPAJES))]
+
+
+def pagar(total):
+    """Pide el método de pago. Devuelve el nombre del método, o None si el pago no se pudo hacer."""
+    print("\nMétodos de pago:\n")
+    print("1. Dinero en cuenta")
+    print("2. QR Mercado Pago")
+    metodo = elegir_opcion([1, 2])
+
+    if metodo == 1:
+        while True:
+            try:
+                saldo = float(input("Ingrese el saldo disponible en su cuenta: $").replace(".", "").replace(",", "."))
+                break
+            except ValueError:
+                print("Ingrese un monto válido.")
+
+        if saldo < total:
+            print("Saldo insuficiente.")
+            return None
+
+        print("Pago realizado correctamente.")
+        return "Dinero en cuenta"
+
+    print("\nQR generado. Escanealo con la app de Mercado Pago.")
+    input("Presione ENTER cuando el pago haya sido realizado...")
+    print("Pago acreditado.")
+    return "QR Mercado Pago"
+
+
+def crear_reserva(dni):
+    print("\n--- NUEVA RESERVA ---")
+
+    pasajero = cargar("pasajeros")[dni]
+
+    eleccion = elegir_vuelo()
+    if eleccion is None:
+        input("Presione enter para continuar...")
+        return
+    id_vuelo, vuelo, tipo = eleccion
+
+    # Una persona no puede tener dos reservas en el mismo vuelo
+    reservas = cargar("reservas")
+    if any(r["id_vuelo"] == id_vuelo and r["dni"] == dni for r in reservas.values()):
+        print("\nYa tenés una reserva para este vuelo.")
+        input("Presione enter para continuar...")
+        return
+
+    # ELEGIR ASIENTO en la matriz del avión
+    matriz = matriz_del_vuelo(id_vuelo)
     mostrar_matriz(matriz)
+    fila, columna = pedir_asiento(matriz)
 
-    while True:
-        entrada = input("\nSeleccione fila y columna (ej: 3,5): ")
-        partes = entrada.split(",")
+    # EQUIPAJE
+    equipaje, recargo = elegir_equipaje()
 
-        if len(partes) != 2:
-            print("Error: debe ingresar dos valores separados por coma (ej: 3,5)")
-            continue
+    # PRECIO: función LAMBDA para calcular el total
+    calcular_total = lambda base, extra: base + extra
+    total = calcular_total(PRECIO_BASE[tipo], recargo)
 
-        try:
-            fila = int(partes[0].strip())
-            columna = int(partes[1].strip())
-        except ValueError:
-            print("Error: ambos valores deben ser números")
-            continue
+    # MILLAS
+    millas_usadas, descuento = 0, 0
+    if validar_sn("\n¿Desea usar sus millas? (s/n): "):
+        millas_usadas, descuento = canjear_millas(dni)
+    total = max(total - descuento, 0)
 
-        if fila < 1 or columna < 1 or fila > 27 or columna > 7:
-            print("Error: asiento fuera de rango. Ingrese otro.")
-            continue
+    # RESUMEN DE COMPRA antes de pagar
+    print("\n--- RESUMEN DE COMPRA ---")
+    print("Pasajero:", pasajero["nombre"])
+    print(texto_vuelo(id_vuelo, vuelo))
+    print("Asiento: fila", fila, "- columna", columna)
+    print("Equipaje:", equipaje)
+    print("Pasaje:", pesos(PRECIO_BASE[tipo]))
+    if recargo:
+        print("Recargo por equipaje:", pesos(recargo))
+    if descuento:
+        print(f"Descuento por millas: -{pesos(descuento)} ({millas_usadas} millas)")
+    print("Total a pagar:", pesos(total))
 
-        if reservar_asiento(matriz, fila, columna):
-            break
+    if not validar_sn("\n¿Confirmar reserva? (s/n): "):
+        print("Reserva cancelada. No se cobró nada.")
+        return
 
+    metodo_pago = pagar(total)
+    if metodo_pago is None:
+        print("No se pudo completar la reserva.")
+        return
 
-    # 6. ELEGIR EQUIPAJE
-    tipo_equipaje = None
+    # GUARDAR RESERVA (se vuelve a leer por si cambió algo mientras se pagaba)
+    reservas = cargar("reservas")
+    if matriz_del_vuelo(id_vuelo)[fila - 1][columna - 1] == "R":
+        print("Ese asiento se acaba de ocupar. Vuelva a intentarlo.")
+        return
 
-    while tipo_equipaje is None:
-        print("\nSeleccione tipo de equipaje:")
-        print("1. Sin equipaje")
-        print("2. Equipaje de mano: $10.000")
-        print("3. Equipaje bodega: $20.000")
+    if millas_usadas:
+        usarMillas(dni, millas_usadas)
+    millas_ganadas = sumarMillas(dni, vuelo)
 
-        opcion = input("\nOpción: ")
-
-        if opcion == "1":
-            tipo_equipaje = "Sin equipaje"
-        elif opcion == "2":
-            tipo_equipaje = "Equipaje de mano"
-        elif opcion == "3":
-            tipo_equipaje = "Equipaje bodega"
-        else:
-            print("Opción inválida, intente nuevamente.")
-
-    # 7. CALCULAR PRECIO
-    recargos = {
-        "Sin equipaje": 0,
-        "Equipaje de mano": 10000,
-        "Equipaje bodega": 20000
+    numero = nuevo_numero_reserva(reservas)
+    reservas[numero] = {
+        "id_vuelo": id_vuelo,
+        "nombre": pasajero["nombre"],
+        "dni": dni,
+        "fila": fila,
+        "columna": columna,
+        "equipaje": equipaje,
+        "precio": total,
+        "metodo_pago": metodo_pago,
+        "millas_usadas": millas_usadas,
+        "millas_ganadas": millas_ganadas,
     }
+    guardar("reservas", reservas)
 
-    #utilización de función LAMBDA 
-
-    calcular_total = lambda base, equipaje: base + recargos[equipaje] 
-
-    if tipo == "1":
-            precio_pasaje = 70000
-    else:
-        precio_pasaje = 140000
-
-    precio_total = calcular_total(precio_pasaje, tipo_equipaje)
-    
-    while True:
-        usar_millas = input("\n¿Desea usar millas? (s/n): ").lower()
-
-        if usar_millas == "s":
-            descuento = canjear_millas(pasajero)
-            precio_total -= descuento
-            break
-
-        elif usar_millas == "n":
-            break
-
-        else:
-            print("Entrada inválida, ingrese 's' o 'n'")
-
-    if precio_total < 0:
-        precio_total = 0
-        
-    # 8. MOSTRAR RESUMEN
-    print("\n--- RESUMEN ---")
-    print("Pasajero:", nombre)
-    print("Vuelo:", vuelo_elegido[1], "→", vuelo_elegido[2])
-    print("Asiento:", fila, "-", columna)
-    print("Fecha:", vuelo_elegido[3], "/", vuelo_elegido[4])
-    print("Hora:", vuelo_elegido[5])
-    print("Equipaje:", tipo_equipaje)
-    print("Total:", precio_total)
-
-
-    while True:
-        confirmar = input("\n¿Confirmar reserva? (s/n): ").lower()
-
-        if confirmar == "s":
-            break
-
-        elif confirmar == "n":
-            print("Reserva cancelada.")
-            return
-
-        else:
-            print("Entrada inválida, ingrese 's' o 'n'")
-
-    # 9. GUARDAR RESERVA
-    id_reserva = contador_reserva[0]
-    contador_reserva[0] += 1
-
-    nueva_reserva = [
-        id_reserva,
-        vuelo_elegido[0],
-        nombre,
-        dni,
-        fila,
-        columna,
-        vuelo_elegido[3],
-        vuelo_elegido[4],
-        tipo_equipaje,
-        vuelo_elegido[6], 
-        tipo  
-    ]
-
-
-    reservas.append(nueva_reserva)
-    
-    sumarMillas(pasajero, vuelo_elegido)
-
-    print("Reserva creada correctamente. Nº:", id_reserva)
+    print("\nReserva creada correctamente. Número de reserva:", numero)
     input("Presione enter para continuar...")
 
 
 # ─────────────────────────────────────────────
 # CANCELAR RESERVA
 # ─────────────────────────────────────────────
-def liberar_asiento(matriz, fila, columna):
-    fila -= 1
-    columna -= 1
 
-    if matriz[fila][columna] == "R":
-        matriz[fila][columna] = "D"
-        return True
+def cancelar_reserva(dni):
+    MisReservas(dni)
 
-    return False
+    numero = input("\nIngrese el número de reserva a cancelar (0 para volver): ").strip()
+    if numero == "0":
+        return
 
-def cancelar_reserva(pasajero):
+    reservas = cargar("reservas")
+    reserva = reservas.get(numero)
 
-    while True:
-        numero_reserva = input("\nIngrese número de reserva a cancelar (4 dígitos): ")
-
-        if not numero_reserva.isdigit():
-            print("Error: debe ingresar solo números.\n")
-            continue
-
-        if len(numero_reserva) != 4:
-            print("Error: el número de reserva debe tener 4 dígitos.\n")
-            continue
-
-        numero_reserva = int(numero_reserva)
-        break
-
-    reserva_encontrada = None
-
-    for reserva in reservas:
-        if reserva[0] == numero_reserva:
-            reserva_encontrada = reserva
-            break
-
-    if reserva_encontrada is None:
+    if reserva is None:
         print("\nNo se encontró la reserva.")
         return
-    
-    if reserva_encontrada[3] != pasajero[1]:
+
+    if reserva["dni"] != dni:
         print("\nNo podés cancelar una reserva que no te pertenece.")
         return
 
-    reservas.remove(reserva_encontrada)
+    vuelo = cargar("vuelos").get(reserva["id_vuelo"])
+    if vuelo and not vuelo_disponible(vuelo):
+        print("\nEse vuelo ya salió: la reserva no se puede cancelar.")
+        return
+
+    if not validar_sn(f"¿Seguro que querés cancelar la reserva {numero}? (s/n): "):
+        return
+
+    del reservas[numero]  # al borrar la reserva, el asiento vuelve a quedar libre
+    guardar("reservas", reservas)
+    restarMillas(dni, reserva)
+
     print("\nReserva cancelada correctamente.")
-    
-    # Liberar asiento
-    avion = reserva_encontrada[9]
-
-    if isinstance(avion, list):
-        avion = avion[0]
-
-    matriz = matrices_aviones[avion]
-    fila = reserva_encontrada[4]
-    columna = reserva_encontrada[5]
-
-    liberar_asiento(matriz, fila, columna)
-    
-    #Restar Millas
-    vuelo = reserva_encontrada[10]
-    restarMillas(pasajero, vuelo)
+    input("Presione enter para continuar...")

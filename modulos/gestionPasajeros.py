@@ -1,8 +1,10 @@
-# lista para guardar todos los pasajeros registrados
-from .data import reservas, pasajeros
+"""Registro e inicio de sesión de los pasajeros (clientes)."""
+from .data import cargar, guardar, encriptar
+from .validaciones import email_valido, validar_dni
 
-def validar_datos():
-    """Valida los datos ingresados por el usuario antes de registrar un pasajero."""
+
+def validar_datos(pasajeros):
+    """Pide y valida los datos de un pasajero nuevo. Devuelve (dni, datos)."""
 
     # VALIDAR NOMBRE
     while True:
@@ -21,27 +23,17 @@ def validar_datos():
             print("Error: cada parte debe tener al menos 2 letras.")
             continue
 
+        nombre = " ".join(p.capitalize() for p in partes)
         break
 
     # VALIDAR DNI
     while True:
         dni = input("Ingrese su DNI (todo junto y sin puntos): ").strip()
 
-        if not dni.isdigit(): #asegura que solo haya números    
-            print("Error: el DNI debe contener SOLO números, sin puntos ni espacios.")
+        if not validar_dni(dni):
             continue
 
-        if len(dni) not in [7, 8, 9]:
-            print("Error: el DNI debe tener entre 7 y 9 dígitos.")
-            continue
-    
-        repetido = False
-        for pasajero in pasajeros:
-            if pasajero[1] == dni:
-                repetido = True
-                break
-
-        if repetido:
+        if dni in pasajeros:
             print("Error: ese DNI ya está registrado.")
             continue
 
@@ -49,36 +41,13 @@ def validar_datos():
 
     # VALIDAR EMAIL
     while True:
-        email = input("Ingrese email (debe ser gmail, hotmail o yahoo y terminar con .com o .com.ar): ").strip().lower()
+        email = input("Ingrese email (gmail, hotmail o yahoo, terminado en .com o .com.ar): ").strip().lower()
 
-        if email == "" or " " in email or email.count("@") != 1:
-            print("Error: email inválido.")
+        if not email_valido(email):
             continue
 
-        parte1, parte2 = email.split("@")
-
-        if parte1 == "" or parte2 == "" or "." not in parte2:
-            print("Error: email inválido.")
-            continue
-
-        # VALIDAR PROVEEDOR
-        if not (parte2.startswith("gmail") or parte2.startswith("hotmail") or parte2.startswith("yahoo")):
-            print("Error: solo se permiten emails de gmail, hotmail o yahoo.")
-            continue
-
-        # VALIDAR TERMINACIÓN
-        if not (parte2.endswith(".com") or parte2.endswith(".com.ar")):
-            print("Error: el email debe terminar en .com o .com.ar")
-            continue
-
-        # VALIDAR REPETIDOS
-        repetido = False
-        for pasajero in pasajeros:
-            if pasajero[2] == email:
-                repetido = True
-                break
-
-        if repetido:
+        # list comprehension para buscar emails repetidos
+        if email in [p["email"] for p in pasajeros.values()]:
             print("Error: ese email ya existe.")
             continue
 
@@ -88,174 +57,104 @@ def validar_datos():
     while True:
         contraseña = input("Ingrese contraseña (mínimo 6 caracteres): ")
 
-        if len(contraseña) >= 6 and contraseña.strip() != "":
+        if len(contraseña.strip()) >= 6:
             break
 
         print("Error: la contraseña debe tener al menos 6 caracteres.")
 
-    # CREAR CAMPO MILLAS
-    millas = 0
-
-    return [nombre, dni, email, contraseña, millas]
+    return dni, {
+        "nombre": nombre,
+        "email": email,
+        "password": encriptar(contraseña),
+        "millas": 0,
+    }
 
 
 def registrar_pasajero():
-    """Registra un nuevo pasajero."""
+    """Registra un nuevo pasajero y lo guarda en pasajeros.json"""
     print("\n--- REGISTRO DE PASAJERO ---")
 
-    pasajero = validar_datos()
-    pasajeros.append(pasajero)
+    pasajeros = cargar("pasajeros")
+    dni, datos = validar_datos(pasajeros)
+    pasajeros[dni] = datos
+    guardar("pasajeros", pasajeros)
 
-    print("Pasajero registrado correctamente.\n")
+    print("Pasajero registrado correctamente. Ya puede iniciar sesión.\n")
 
 
-def buscar_reserva_por_numero(pasajero):
-    """Busca una reserva a partir de su número de reserva."""
-    
-    while True:
-        entrada = input("\nIngrese el número de reserva que desea buscar: ").strip()
-        
-        if entrada == "":
-            print("No podés dejar el campo vacío.")
-            continue
-        
-        if not entrada.isdigit():
-            print("Tenés que ingresar un número válido.")
-            continue
-        
-        numero_reserva = int(entrada)
-        break
-
-    for reserva in reservas:
-        if reserva[0] == numero_reserva:
-            if reserva[3] != pasajero[1]:
-                print("Esa reserva no te pertenece, solo podés visualizar reservas propias.\n")
-                return
-            else:
-                print("\n--- INFORMACIÓN ---")
-                print("Reserva Nº:", reserva[0])
-                print("Vuelo:", reserva[1])
-                print("Pasajero:", reserva[2])
-                print("DNI:", reserva[3])
-                print("Fila:", reserva[4], "Columna:", reserva[5])
-                print("Día/Mes:", reserva[6], "/", reserva[7])
-                print("Equipaje:", reserva[8])
-                print("Avión:", reserva[9])
-                print("------------------------\n")
-                input("Presione enter para continuar...")
-                return
-    
-    print("No se encontró ninguna reserva con ese número.\n")
-    
-def buscar_pasajero_por_dni(dni):
-    """Busca un pasajero según su DNI."""
-    for pasajero in pasajeros:
-        if pasajero[1] == dni:
-            return pasajero
+def buscar_pasajero_por_email(email):
+    """Devuelve (dni, datos) del pasajero con ese email, o None si no existe."""
+    pasajeros = cargar("pasajeros")
+    for dni, datos in pasajeros.items():
+        if datos["email"] == email:
+            return dni, datos
     return None
 
 
 def login_cliente():
-    """Permite iniciar sesión al cliente y ofrece la opción de crear una cuenta."""
+    """Inicio de sesión del cliente. Devuelve el DNI del pasajero, o None si decide volver."""
+    print("\n--- INICIO DE SESIÓN (escriba 0 para volver) ---")
+
     while True:
+        email = input("\nEmail: ").strip().lower()
 
-        while True:
-            email = input("\nEmail: ").strip().lower()
+        if email == "0":
+            return None
 
-            if email == "" or " " in email or email.count("@") != 1:
-                print("El email es inválido.")
-                continue
-
-            parte1, parte2 = email.split("@")
-
-            if parte1 == "" or parte2 == "" or "." not in parte2:
-                print("El email es inválido.")
-                continue
-
-            # VALIDAR PROVEEDOR
-            if not (parte2.startswith("gmail") or parte2.startswith("hotmail") or parte2.startswith("yahoo")):
-                print("Solo se permiten emails de gmail, hotmail o yahoo.")
-                continue
-
-            # VALIDAR TERMINACIÓN
-            if not (parte2.endswith(".com") or parte2.endswith(".com.ar")):
-                print("El email debe terminar en .com o .com.ar")
-                continue
-
-            break
-
-        usuario_encontrado = None
-        for pasajero in pasajeros:
-            if pasajero[2] == email:
-                usuario_encontrado = pasajero
-                break
-
-        if usuario_encontrado is None:
-            print("Ese email no está registrado.")
-
-            opcion = input("¿No tiene cuenta? Crear cuenta (s/n): ").lower()
-            while opcion not in ["s", "n"]:
-                print("Error: elija una opción válida.")
-                opcion = input("¿No tiene cuenta? Crear cuenta (s/n): ").lower()
-
-            if opcion == "s":
-                registrar_pasajero()
-            else:
-                print("Intente nuevamente.")
+        if not email_valido(email):
             continue
 
-        while True:
+        encontrado = buscar_pasajero_por_email(email)
+
+        if encontrado is None:
+            print("Ese email no está registrado.")
+            if input("¿Desea crear una cuenta? (s/n): ").strip().lower() == "s":
+                registrar_pasajero()
+            continue
+
+        dni, datos = encontrado
+
+        # Tres intentos para la contraseña
+        for intento in range(3):
             contraseña = input("Contraseña: ")
-
-            if len(contraseña) >= 6 and contraseña.strip() != "":
-                break
-            else:
-                print("La contraseña debe contener mínimo 6 caracteres.")
-
-        if usuario_encontrado[3] == contraseña:
-            print("Login correcto.")
-            return usuario_encontrado
-        else:
+            if encriptar(contraseña) == datos["password"]:
+                print(f"\nLogin correcto. ¡Hola, {datos['nombre']}!")
+                return dni
             print("Contraseña incorrecta.")
 
+        print("Demasiados intentos. Vuelva a ingresar el email.")
 
-def consulta_reserva():
-    """Muestra los datos de una reserva existente a partir de su número."""
 
-    while True:
-        numero_reserva = input("Ingrese su número de reserva: ").strip()
+def mostrar_reserva(nro, reserva, vuelos):
+    """Muestra los datos de una reserva."""
+    vuelo = vuelos.get(reserva["id_vuelo"])
+    print("\nReserva N°:", nro)
+    if vuelo:
+        f = vuelo["fecha"]
+        print(f"Vuelo {reserva['id_vuelo']}: {vuelo['origen']} → {vuelo['destino']}")
+        print(f"Fecha: {f['dia']:02}/{f['mes']:02}/{f['anio']} a las {vuelo['horario']} hs")
+    else:
+        print("Vuelo:", reserva["id_vuelo"], "(ya no existe)")
+    print("Pasajero:", reserva["nombre"], "- DNI", reserva["dni"])
+    print("Asiento: fila", reserva["fila"], "- columna", reserva["columna"])
+    print("Equipaje:", reserva["equipaje"])
+    print(f"Total pagado: ${reserva['precio']:,} ({reserva['metodo_pago']})".replace(",", "."))
+    print("------------------------")
 
-        if numero_reserva.isdigit():
-            numero_reserva = int(numero_reserva)
-            break
 
-        print("Error: debe ingresar solo números.")
+def buscar_reserva_por_numero(dni):
+    """Muestra una reserva del pasajero a partir de su número."""
+    numero = input("\nIngrese el número de reserva que desea buscar: ").strip()
 
-    reserva = buscar_reserva_por_numero(numero_reserva)
+    reservas = cargar("reservas")
+    reserva = reservas.get(numero)
 
     if reserva is None:
-        print("No se encontró una reserva con ese número.")
-        return
-    
-    if reserva[3] != pasajero[1]:
-        print("Esa reserva no te pertenece.")
-        return
-    
-    
-    dni_reserva = reserva[3]
-    pasajero = buscar_pasajero_por_dni(dni_reserva)
-
-    if pasajero is None:
-        print("No se encontró el pasajero asociado a la reserva.")
+        print("No se encontró ninguna reserva con ese número.\n")
         return
 
-    print("\n--- INFORMACIÓN ---")
-    print("Reserva Nº:", reserva[0])
-    print("Vuelo:", reserva[1])
-    print("Pasajero:", reserva[2])
-    print("DNI:", reserva[3])
-    print("Fila:", reserva[4], "Columna:", reserva[5])
-    print("Día/Mes:", reserva[6], "/", reserva[7])
-    print("Equipaje:", reserva[8])
-    print("Avión:", reserva[9])
-    print("------------------------")
+    if reserva["dni"] != dni:
+        print("Esa reserva no te pertenece, solo podés ver tus reservas.\n")
+        return
+
+    mostrar_reserva(numero, reserva, cargar("vuelos"))

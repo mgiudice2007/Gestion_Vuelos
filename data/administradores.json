@@ -1,20 +1,17 @@
 {
-    "45678901":
-        {
+    "45678901": {
         "nombre": "Lucas Fernandez",
         "email": "lucas.fernandez@gmail.com",
-        "password": "$2b$12$WkjPpg/3wQOhgwpTWeub8ebehdrX3FiYMadUD8NVcktZg8w2FO.nG"
-        },
-    "56789012":
-        {
+        "password": "cc7be57f2cefb3663ac6771012374d5f71b8c4957f1493f4a6c89d7387490bf9"
+    },
+    "56789012": {
         "nombre": "Sofia Martinez",
         "email": "sofia.martinez@gmail.com",
-        "password": "$2b$12$tv.b2zAy5FA/d65yRk2Fn.3Ut5xXGf7SrJjRhw8dOa4JXiUkJU0H2"
-        },
-    "67890123":
-        {
+        "password": "4b1e3a891c49b68fd87fe42b0777fa93d9846aeb79025400547564c0a36c76ea"
+    },
+    "67890123": {
         "nombre": "Diego Alvarez",
         "email": "diego.alvarez@gmail.com",
-        "password": "$2b$12$zT.2b8Mx1ef24GPGeGTkBuliGrzwCC61JbHgYi3ni4eoFfPbzrGOS"
-        }
+        "password": "8875df1d119348473be0a38d2cffe6d10d09f7fb80daaa4b1c46217135cf8921"
+    }
 }

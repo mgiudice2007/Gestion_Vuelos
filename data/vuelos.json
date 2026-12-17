@@ -1,136 +1,578 @@
 {
-    "1001": {
-        "tipo": "internacional",
-        "origen": "MADRID, ESPANIA",
-        "destino": "PEKIN, CHINA",
-        "fecha": {
-            "dia": 12,
-            "mes": 12,
-            "anio": 2026
-        },
-        "horario": "12.30 AM",
-        "avion": 12
-    },
-    "1002": {
-        "tipo": "internacional",
-        "origen": "PEKIN, CHINA",
-        "destino": "MADRID, ESPANIA",
-        "fecha": {
-            "dia": 1,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "16:30",
-        "avion": "av5"
-    },
-    "1003": {
-        "tipo": "internacional",
-        "origen": "ROMA, ITALIA",
-        "destino": "LYON, FRANCIA",
-        "fecha": {
-            "dia": 2,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "12:30",
-        "avion": "av6"
-    },
-    "1004": {
-        "tipo": "internacional",
-        "origen": "LYON, FRANCIA",
-        "destino": "ROMA, ITALIA",
-        "fecha": {
-            "dia": 2,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "20:30",
-        "avion": "av7"
-    },
-    "1005": {
-        "tipo": "nacional",
-        "origen": "MENDOZA, ARGENTINA",
-        "destino": "SANTA CRUZ, ARGENTINA",
-        "fecha": {
-            "dia": 3,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "8:30",
-        "avion": "av1"
-    },
-    "1006": {
-        "tipo": "nacional",
-        "origen": "SANTA CRUZ, ARGENTINA",
-        "destino": "MENDOZA, ARGENTINA",
-        "fecha": {
-            "dia": 3,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "12:30",
-        "avion": "av2"
-    },
-    "1007": {
-        "tipo": "internacional",
-        "origen": "CARACAS, VENEZUELA",
-        "destino": "BOGOTA, COLOMBIA",
-        "fecha": {
-            "dia": 4,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "8:30",
-        "avion": "av8"
-    },
-    "1008": {
+    "1067": {
         "tipo": "internacional",
         "origen": "BOGOTA, COLOMBIA",
-        "destino": "CARACAS, VENEZUELA",
+        "destino": "BUENOS AIRES, ARGENTINA",
         "fecha": {
-            "dia": 4,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "16:30",
-        "avion": "av9"
-    },
-    "1009": {
-        "tipo": "internacional",
-        "origen": "MADRID, ESPANIA",
-        "destino": "ROMA, ITALIA",
-        "fecha": {
-            "dia": 5,
-            "mes": 6,
-            "anio": 2026
-        },
-        "horario": "12:30",
-        "avion": "av10"
-    },
-    "1010": {
-        "tipo": "internacional",
-        "origen": "ROMA, ITALIA",
-        "destino": "MADRID, ESPANIA",
-        "fecha": {
-            "dia": 5,
-            "mes": 6,
-            "anio": 2026
+            "dia": 23,
+            "mes": 1,
+            "anio": 2027
         },
         "horario": "20:30",
         "avion": "av4"
     },
-    "9663": {
+    "1642": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "ROMA, ITALIA",
+        "fecha": {
+            "dia": 22,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "1763": {
+        "tipo": "nacional",
+        "origen": "MENDOZA, ARGENTINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 28,
+            "mes": 12,
+            "anio": 2026
+        },
+        "horario": "12:30",
+        "avion": "av1"
+    },
+    "1976": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "MADRID, ESPAÑA",
+        "fecha": {
+            "dia": 2,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av4"
+    },
+    "1994": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "LYON, FRANCIA",
+        "fecha": {
+            "dia": 20,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av4"
+    },
+    "2126": {
+        "tipo": "internacional",
+        "origen": "ROMA, ITALIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 5,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "2144": {
+        "tipo": "nacional",
+        "origen": "SANTA CRUZ, ARGENTINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 15,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av1"
+    },
+    "2186": {
+        "tipo": "nacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "SANTA CRUZ, ARGENTINA",
+        "fecha": {
+            "dia": 15,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "2320": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "CARACAS, VENEZUELA",
+        "fecha": {
+            "dia": 9,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "2341": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "PEKÍN, CHINA",
+        "fecha": {
+            "dia": 20,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "2408": {
+        "tipo": "nacional",
+        "origen": "SANTA CRUZ, ARGENTINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 18,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "2934": {
+        "tipo": "internacional",
+        "origen": "PEKÍN, CHINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 26,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av4"
+    },
+    "3056": {
+        "tipo": "internacional",
+        "origen": "BOGOTA, COLOMBIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 6,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "3243": {
+        "tipo": "internacional",
+        "origen": "CARACAS, VENEZUELA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 1,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "3490": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "ROMA, ITALIA",
+        "fecha": {
+            "dia": 27,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "3702": {
+        "tipo": "internacional",
+        "origen": "PEKÍN, CHINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 24,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "3887": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "BOGOTA, COLOMBIA",
+        "fecha": {
+            "dia": 9,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av4"
+    },
+    "3945": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "PEKÍN, CHINA",
+        "fecha": {
+            "dia": 28,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "3961": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "MADRID, ESPAÑA",
+        "fecha": {
+            "dia": 5,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "3987": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "BOGOTA, COLOMBIA",
+        "fecha": {
+            "dia": 22,
+            "mes": 12,
+            "anio": 2026
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "4657": {
+        "tipo": "nacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "MENDOZA, ARGENTINA",
+        "fecha": {
+            "dia": 28,
+            "mes": 12,
+            "anio": 2026
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "4780": {
+        "tipo": "internacional",
+        "origen": "CARACAS, VENEZUELA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 4,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "4822": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "BOGOTA, COLOMBIA",
+        "fecha": {
+            "dia": 9,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "5709": {
+        "tipo": "internacional",
         "origen": "LYON, FRANCIA",
         "destino": "BUENOS AIRES, ARGENTINA",
         "fecha": {
-            "dia": 3,
-            "mes": 3,
+            "dia": 28,
+            "mes": 12,
             "anio": 2026
         },
-        "avion": {
-            "nroAvion": "av1",
-            "tipoUso": "nacional",
-            "cantAsientos": 120
-        }
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "5744": {
+        "tipo": "nacional",
+        "origen": "MENDOZA, ARGENTINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 2,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av1"
+    },
+    "6140": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "ROMA, ITALIA",
+        "fecha": {
+            "dia": 16,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av4"
+    },
+    "6146": {
+        "tipo": "internacional",
+        "origen": "MADRID, ESPAÑA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 18,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "6685": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "LYON, FRANCIA",
+        "fecha": {
+            "dia": 26,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "6823": {
+        "tipo": "internacional",
+        "origen": "LYON, FRANCIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 23,
+            "mes": 12,
+            "anio": 2026
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "6924": {
+        "tipo": "internacional",
+        "origen": "MADRID, ESPAÑA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 18,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "6991": {
+        "tipo": "nacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "SANTA CRUZ, ARGENTINA",
+        "fecha": {
+            "dia": 27,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "7101": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "MADRID, ESPAÑA",
+        "fecha": {
+            "dia": 4,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "7468": {
+        "tipo": "nacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "SANTA CRUZ, ARGENTINA",
+        "fecha": {
+            "dia": 1,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av1"
+    },
+    "7499": {
+        "tipo": "nacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "MENDOZA, ARGENTINA",
+        "fecha": {
+            "dia": 11,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "7519": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "CARACAS, VENEZUELA",
+        "fecha": {
+            "dia": 6,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "7580": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "CARACAS, VENEZUELA",
+        "fecha": {
+            "dia": 11,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "7804": {
+        "tipo": "internacional",
+        "origen": "CARACAS, VENEZUELA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 15,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "7955": {
+        "tipo": "nacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "MENDOZA, ARGENTINA",
+        "fecha": {
+            "dia": 20,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "8301": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "LYON, FRANCIA",
+        "fecha": {
+            "dia": 24,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "8353": {
+        "tipo": "internacional",
+        "origen": "PEKÍN, CHINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 22,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "8767": {
+        "tipo": "internacional",
+        "origen": "ROMA, ITALIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 1,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "9088": {
+        "tipo": "internacional",
+        "origen": "LYON, FRANCIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 11,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av4"
+    },
+    "9133": {
+        "tipo": "internacional",
+        "origen": "MADRID, ESPAÑA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 10,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av4"
+    },
+    "9137": {
+        "tipo": "internacional",
+        "origen": "ROMA, ITALIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 2,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "9313": {
+        "tipo": "nacional",
+        "origen": "SANTA CRUZ, ARGENTINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 5,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "08:30",
+        "avion": "av1"
+    },
+    "9604": {
+        "tipo": "internacional",
+        "origen": "BUENOS AIRES, ARGENTINA",
+        "destino": "PEKÍN, CHINA",
+        "fecha": {
+            "dia": 4,
+            "mes": 3,
+            "anio": 2027
+        },
+        "horario": "20:30",
+        "avion": "av4"
+    },
+    "9758": {
+        "tipo": "internacional",
+        "origen": "BOGOTA, COLOMBIA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 8,
+            "mes": 1,
+            "anio": 2027
+        },
+        "horario": "23:30",
+        "avion": "av4"
+    },
+    "9858": {
+        "tipo": "nacional",
+        "origen": "MENDOZA, ARGENTINA",
+        "destino": "BUENOS AIRES, ARGENTINA",
+        "fecha": {
+            "dia": 12,
+            "mes": 2,
+            "anio": 2027
+        },
+        "horario": "12:30",
+        "avion": "av1"
     }
 }
